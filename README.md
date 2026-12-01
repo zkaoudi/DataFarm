@@ -528,9 +528,9 @@ To use the Python code from other projects (e.g. the abstract plan generator), i
 
 ## Acknowledgments
 
-The original DataFarm, on which this project builds, was designed and built by Francesco Ventura: the abstract plan
-generator, the Flink job generator and the label forecaster. We thank him for his code, which is at the core of
-this version.
+The original DataFarm, on which this project builds, was designed by the authors of the
+[SIGMOD 2021 paper](#citation) and implemented by Francesco Ventura: the abstract plan generator, the Flink job
+generator and the label forecaster. We thank him for his code, which is at the core of this version.
 
 ## License
 
