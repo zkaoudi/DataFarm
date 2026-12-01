@@ -474,7 +474,9 @@ python datafarm/execution/sql/run_sql_jobs.py output-training-data/<experiment>/
   Flink, Wayang and Spark jobs do, with the file format of the dataset's `catalog.json`, so every platform sees the
   same data; the databases' own CSV readers handle some files differently (for example JOB's backslash escapes). It
   loads with `COPY` in PostgreSQL, and in batches in DuckDB. `--truncate` deletes existing rows first
-  and `--tables` loads only some tables.
+  and `--tables` loads only some tables. The loader creates the tables with their primary keys (and thereby their
+  primary-key indexes) and loads the data; any further setup, such as indexes on other columns, statistics
+  (`ANALYZE` in PostgreSQL) or database settings, is up to you.
 - **Running:** the runner executes each query completely without sending its result rows to the client, and writes
   a CSV with, per job, the status (`ok`, `error` or `timeout`), the number of rows of the result, the run time, and
   the error. In PostgreSQL, a server-side cursor runs the query to its end, timed by the client; in DuckDB,
