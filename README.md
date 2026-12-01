@@ -50,6 +50,7 @@ This is an extended version of DataFarm. If you use it in your research, please 
 - [Platforms](#platforms): [Flink](#flink) · [Wayang](#wayang) · [Spark](#spark) · [SQL](#sql)
 - [Labeling jobs with run times](#labeling-jobs-with-run-times)
 - [Repository layout](#repository-layout)
+- [Acknowledgments](#acknowledgments)
 - [License](#license)
 
 ## How it works
@@ -524,6 +525,12 @@ can change independently.
 
 To use the Python code from other projects (e.g. the abstract plan generator), install it from a clone with
 `pip install -e .` and import it as `datafarm.abstract_generation`, `datafarm.dataset_setup`, etc.
+
+## Acknowledgments
+
+The original DataFarm, on which this project builds, was designed and built by Francesco Ventura: the abstract plan
+generator, the Flink job generator and the label forecaster. We thank him for his code, which is at the core of
+this version.
 
 ## License
 
