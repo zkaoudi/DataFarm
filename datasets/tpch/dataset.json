@@ -1,0 +1,292 @@
+{
+  "about": "TPC-H (dbgen). The filter candidates are DataFarm's original ones: <= thresholds at the 25/50/75% quantiles of numeric and date columns at scale factor 1, and equality on low-cardinality columns. The group fields are chosen by hand. nation and region are not used by the jobs, as before.",
+  "format": {
+    "extension": ".tbl",
+    "delimiter": "|",
+    "quote": null,
+    "escape": null,
+    "null": "",
+    "header": false
+  },
+  "deriveFilters": false,
+  "exclude": [
+    "nation",
+    "region"
+  ],
+  "joins": [
+    [
+      "lineitem.l_partkey",
+      "part.p_partkey"
+    ],
+    [
+      "lineitem.l_suppkey",
+      "supplier.s_suppkey"
+    ]
+  ],
+  "groupFields": {
+    "lineitem": [
+      "l_orderkey",
+      "l_partkey",
+      "l_suppkey",
+      "l_shipmode"
+    ],
+    "orders": [
+      "o_orderkey",
+      "o_custkey",
+      "o_orderstatus"
+    ],
+    "customer": [
+      "c_mktsegment"
+    ],
+    "part": [
+      "p_brand",
+      "p_type"
+    ],
+    "partsupp": [
+      "ps_partkey",
+      "ps_suppkey"
+    ],
+    "supplier": [
+      "s_nationkey"
+    ]
+  },
+  "filters": {
+    "lineitem": [
+      {
+        "field": "l_quantity",
+        "op": "<=",
+        "value": 13
+      },
+      {
+        "field": "l_quantity",
+        "op": "<=",
+        "value": 26
+      },
+      {
+        "field": "l_quantity",
+        "op": "<=",
+        "value": 38
+      },
+      {
+        "field": "l_shipdate",
+        "op": "<=",
+        "value": "1993-10-26"
+      },
+      {
+        "field": "l_shipdate",
+        "op": "<=",
+        "value": "1995-06-19"
+      },
+      {
+        "field": "l_shipdate",
+        "op": "<=",
+        "value": "1997-02-09"
+      },
+      {
+        "field": "l_shipmode",
+        "op": "=",
+        "value": "AIR"
+      },
+      {
+        "field": "l_shipmode",
+        "op": "=",
+        "value": "FOB"
+      },
+      {
+        "field": "l_shipmode",
+        "op": "=",
+        "value": "MAIL"
+      },
+      {
+        "field": "l_shipmode",
+        "op": "=",
+        "value": "RAIL"
+      },
+      {
+        "field": "l_shipmode",
+        "op": "=",
+        "value": "REG AIR"
+      },
+      {
+        "field": "l_shipmode",
+        "op": "=",
+        "value": "SHIP"
+      },
+      {
+        "field": "l_shipmode",
+        "op": "=",
+        "value": "TRUCK"
+      }
+    ],
+    "orders": [
+      {
+        "field": "o_orderstatus",
+        "op": "=",
+        "value": "F"
+      },
+      {
+        "field": "o_orderstatus",
+        "op": "=",
+        "value": "O"
+      },
+      {
+        "field": "o_orderstatus",
+        "op": "=",
+        "value": "P"
+      },
+      {
+        "field": "o_totalprice",
+        "op": "<=",
+        "value": 77894.7475
+      },
+      {
+        "field": "o_totalprice",
+        "op": "<=",
+        "value": 144409.04
+      },
+      {
+        "field": "o_totalprice",
+        "op": "<=",
+        "value": 215500.225
+      },
+      {
+        "field": "o_orderdate",
+        "op": "<=",
+        "value": "1993-08-27"
+      },
+      {
+        "field": "o_orderdate",
+        "op": "<=",
+        "value": "1995-04-20"
+      },
+      {
+        "field": "o_orderdate",
+        "op": "<=",
+        "value": "1996-12-10"
+      }
+    ],
+    "customer": [
+      {
+        "field": "c_acctbal",
+        "op": "<=",
+        "value": 1757.62
+      },
+      {
+        "field": "c_acctbal",
+        "op": "<=",
+        "value": 4477.3
+      },
+      {
+        "field": "c_acctbal",
+        "op": "<=",
+        "value": 7246.315
+      },
+      {
+        "field": "c_mktsegment",
+        "op": "=",
+        "value": "AUTOMOBILE"
+      },
+      {
+        "field": "c_mktsegment",
+        "op": "=",
+        "value": "BUILDING"
+      },
+      {
+        "field": "c_mktsegment",
+        "op": "=",
+        "value": "FURNITURE"
+      },
+      {
+        "field": "c_mktsegment",
+        "op": "=",
+        "value": "HOUSEHOLD"
+      },
+      {
+        "field": "c_mktsegment",
+        "op": "=",
+        "value": "MACHINERY"
+      }
+    ],
+    "part": [
+      {
+        "field": "p_retailprice",
+        "op": "<=",
+        "value": 1249.2475
+      },
+      {
+        "field": "p_retailprice",
+        "op": "<=",
+        "value": 1499.495
+      },
+      {
+        "field": "p_retailprice",
+        "op": "<=",
+        "value": 1749.7425
+      }
+    ],
+    "partsupp": [
+      {
+        "field": "ps_availqty",
+        "op": "<=",
+        "value": 2506
+      },
+      {
+        "field": "ps_availqty",
+        "op": "<=",
+        "value": 5003
+      },
+      {
+        "field": "ps_availqty",
+        "op": "<=",
+        "value": 7499
+      },
+      {
+        "field": "ps_supplycost",
+        "op": "<=",
+        "value": 250.81
+      },
+      {
+        "field": "ps_supplycost",
+        "op": "<=",
+        "value": 500.41
+      },
+      {
+        "field": "ps_supplycost",
+        "op": "<=",
+        "value": 750.2425
+      }
+    ],
+    "supplier": [
+      {
+        "field": "s_acctbal",
+        "op": "<=",
+        "value": 1770.7175
+      },
+      {
+        "field": "s_acctbal",
+        "op": "<=",
+        "value": 4541.065
+      },
+      {
+        "field": "s_acctbal",
+        "op": "<=",
+        "value": 7270.635
+      },
+      {
+        "field": "s_nationkey",
+        "op": "=",
+        "value": 6
+      },
+      {
+        "field": "s_nationkey",
+        "op": "=",
+        "value": 12
+      },
+      {
+        "field": "s_nationkey",
+        "op": "=",
+        "value": 18
+      }
+    ]
+  }
+}

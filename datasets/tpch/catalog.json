@@ -1,0 +1,903 @@
+{
+  "name": "tpch",
+  "about": "TPC-H (dbgen). The filter candidates are DataFarm's original ones: <= thresholds at the 25/50/75% quantiles of numeric and date columns at scale factor 1, and equality on low-cardinality columns. The group fields are chosen by hand. nation and region are not used by the jobs, as before.",
+  "format": {
+    "extension": ".tbl",
+    "delimiter": "|",
+    "quote": null,
+    "escape": null,
+    "null": "",
+    "header": false,
+    "encoding": "utf-8"
+  },
+  "measuredOn": {
+    "dataDir": "dbgen -s 1 (TPC-H scale factor 1)",
+    "date": "2026-11-30"
+  },
+  "tables": [
+    {
+      "name": "part",
+      "file": "part.tbl",
+      "header": null,
+      "rows": 200000,
+      "columns": [
+        {
+          "name": "p_partkey",
+          "type": "int",
+          "nullable": false,
+          "sqlType": "INTEGER"
+        },
+        {
+          "name": "p_name",
+          "type": "text",
+          "nullable": false,
+          "sqlType": "VARCHAR(55)"
+        },
+        {
+          "name": "p_mfgr",
+          "type": "text",
+          "nullable": false,
+          "sqlType": "CHAR(25)"
+        },
+        {
+          "name": "p_brand",
+          "type": "text",
+          "nullable": false,
+          "sqlType": "CHAR(10)"
+        },
+        {
+          "name": "p_type",
+          "type": "text",
+          "nullable": false,
+          "sqlType": "VARCHAR(25)"
+        },
+        {
+          "name": "p_size",
+          "type": "int",
+          "nullable": false,
+          "sqlType": "INTEGER"
+        },
+        {
+          "name": "p_container",
+          "type": "text",
+          "nullable": false,
+          "sqlType": "CHAR(10)"
+        },
+        {
+          "name": "p_retailprice",
+          "type": "decimal",
+          "nullable": false,
+          "sqlType": "DECIMAL(15,2)"
+        },
+        {
+          "name": "p_comment",
+          "type": "text",
+          "nullable": false,
+          "sqlType": "VARCHAR(23)"
+        }
+      ],
+      "primaryKey": [
+        "p_partkey"
+      ],
+      "groupFields": [
+        {
+          "field": "p_brand",
+          "distinct": 25
+        },
+        {
+          "field": "p_type",
+          "distinct": 150
+        }
+      ],
+      "filters": [
+        {
+          "field": "p_retailprice",
+          "op": "<=",
+          "value": 1249.2475,
+          "selectivity": 0.25,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "p_retailprice",
+          "op": "<=",
+          "value": 1499.495,
+          "selectivity": 0.5,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "p_retailprice",
+          "op": "<=",
+          "value": 1749.7425,
+          "selectivity": 0.75,
+          "queries": 0,
+          "origin": "dataset.json"
+        }
+      ],
+      "maxOccurrences": 1
+    },
+    {
+      "name": "supplier",
+      "file": "supplier.tbl",
+      "header": null,
+      "rows": 10000,
+      "columns": [
+        {
+          "name": "s_suppkey",
+          "type": "int",
+          "nullable": false,
+          "sqlType": "INTEGER"
+        },
+        {
+          "name": "s_name",
+          "type": "text",
+          "nullable": false,
+          "sqlType": "CHAR(25)"
+        },
+        {
+          "name": "s_address",
+          "type": "text",
+          "nullable": false,
+          "sqlType": "VARCHAR(40)"
+        },
+        {
+          "name": "s_nationkey",
+          "type": "int",
+          "nullable": false,
+          "sqlType": "INTEGER"
+        },
+        {
+          "name": "s_phone",
+          "type": "text",
+          "nullable": false,
+          "sqlType": "CHAR(15)"
+        },
+        {
+          "name": "s_acctbal",
+          "type": "decimal",
+          "nullable": false,
+          "sqlType": "DECIMAL(15,2)"
+        },
+        {
+          "name": "s_comment",
+          "type": "text",
+          "nullable": false,
+          "sqlType": "VARCHAR(101)"
+        }
+      ],
+      "primaryKey": [
+        "s_suppkey"
+      ],
+      "groupFields": [
+        {
+          "field": "s_nationkey",
+          "distinct": 25
+        }
+      ],
+      "filters": [
+        {
+          "field": "s_acctbal",
+          "op": "<=",
+          "value": 1770.7175,
+          "selectivity": 0.25,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "s_acctbal",
+          "op": "<=",
+          "value": 4541.065,
+          "selectivity": 0.5,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "s_acctbal",
+          "op": "<=",
+          "value": 7270.635,
+          "selectivity": 0.75,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "s_nationkey",
+          "op": "=",
+          "value": 6,
+          "selectivity": 0.0402,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "s_nationkey",
+          "op": "=",
+          "value": 12,
+          "selectivity": 0.0377,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "s_nationkey",
+          "op": "=",
+          "value": 18,
+          "selectivity": 0.0407,
+          "queries": 0,
+          "origin": "dataset.json"
+        }
+      ],
+      "maxOccurrences": 1
+    },
+    {
+      "name": "partsupp",
+      "file": "partsupp.tbl",
+      "header": null,
+      "rows": 800000,
+      "columns": [
+        {
+          "name": "ps_partkey",
+          "type": "int",
+          "nullable": false,
+          "sqlType": "INTEGER"
+        },
+        {
+          "name": "ps_suppkey",
+          "type": "int",
+          "nullable": false,
+          "sqlType": "INTEGER"
+        },
+        {
+          "name": "ps_availqty",
+          "type": "int",
+          "nullable": false,
+          "sqlType": "INTEGER"
+        },
+        {
+          "name": "ps_supplycost",
+          "type": "decimal",
+          "nullable": false,
+          "sqlType": "DECIMAL(15,2)"
+        },
+        {
+          "name": "ps_comment",
+          "type": "text",
+          "nullable": false,
+          "sqlType": "VARCHAR(199)"
+        }
+      ],
+      "primaryKey": [
+        "ps_partkey",
+        "ps_suppkey"
+      ],
+      "groupFields": [
+        {
+          "field": "ps_partkey",
+          "distinct": 200000
+        },
+        {
+          "field": "ps_suppkey",
+          "distinct": 10000
+        }
+      ],
+      "filters": [
+        {
+          "field": "ps_availqty",
+          "op": "<=",
+          "value": 2506,
+          "selectivity": 0.2500725,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "ps_availqty",
+          "op": "<=",
+          "value": 5003,
+          "selectivity": 0.500095,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "ps_availqty",
+          "op": "<=",
+          "value": 7499,
+          "selectivity": 0.75009875,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "ps_supplycost",
+          "op": "<=",
+          "value": 250.81,
+          "selectivity": 0.25000875,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "ps_supplycost",
+          "op": "<=",
+          "value": 500.41,
+          "selectivity": 0.50000125,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "ps_supplycost",
+          "op": "<=",
+          "value": 750.2425,
+          "selectivity": 0.75,
+          "queries": 0,
+          "origin": "dataset.json"
+        }
+      ],
+      "maxOccurrences": 1
+    },
+    {
+      "name": "customer",
+      "file": "customer.tbl",
+      "header": null,
+      "rows": 150000,
+      "columns": [
+        {
+          "name": "c_custkey",
+          "type": "int",
+          "nullable": false,
+          "sqlType": "INTEGER"
+        },
+        {
+          "name": "c_name",
+          "type": "text",
+          "nullable": false,
+          "sqlType": "VARCHAR(25)"
+        },
+        {
+          "name": "c_address",
+          "type": "text",
+          "nullable": false,
+          "sqlType": "VARCHAR(40)"
+        },
+        {
+          "name": "c_nationkey",
+          "type": "int",
+          "nullable": false,
+          "sqlType": "INTEGER"
+        },
+        {
+          "name": "c_phone",
+          "type": "text",
+          "nullable": false,
+          "sqlType": "CHAR(15)"
+        },
+        {
+          "name": "c_acctbal",
+          "type": "decimal",
+          "nullable": false,
+          "sqlType": "DECIMAL(15,2)"
+        },
+        {
+          "name": "c_mktsegment",
+          "type": "text",
+          "nullable": false,
+          "sqlType": "CHAR(10)"
+        },
+        {
+          "name": "c_comment",
+          "type": "text",
+          "nullable": false,
+          "sqlType": "VARCHAR(117)"
+        }
+      ],
+      "primaryKey": [
+        "c_custkey"
+      ],
+      "groupFields": [
+        {
+          "field": "c_mktsegment",
+          "distinct": 5
+        }
+      ],
+      "filters": [
+        {
+          "field": "c_acctbal",
+          "op": "<=",
+          "value": 1757.62,
+          "selectivity": 0.25,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "c_acctbal",
+          "op": "<=",
+          "value": 4477.3,
+          "selectivity": 0.5,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "c_acctbal",
+          "op": "<=",
+          "value": 7246.315,
+          "selectivity": 0.75,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "c_mktsegment",
+          "op": "=",
+          "value": "AUTOMOBILE",
+          "selectivity": 0.19834667,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "c_mktsegment",
+          "op": "=",
+          "value": "BUILDING",
+          "selectivity": 0.20094667,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "c_mktsegment",
+          "op": "=",
+          "value": "FURNITURE",
+          "selectivity": 0.19978667,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "c_mktsegment",
+          "op": "=",
+          "value": "HOUSEHOLD",
+          "selectivity": 0.20126,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "c_mktsegment",
+          "op": "=",
+          "value": "MACHINERY",
+          "selectivity": 0.19966,
+          "queries": 0,
+          "origin": "dataset.json"
+        }
+      ],
+      "maxOccurrences": 1
+    },
+    {
+      "name": "orders",
+      "file": "orders.tbl",
+      "header": null,
+      "rows": 1500000,
+      "columns": [
+        {
+          "name": "o_orderkey",
+          "type": "int",
+          "nullable": false,
+          "sqlType": "INTEGER"
+        },
+        {
+          "name": "o_custkey",
+          "type": "int",
+          "nullable": false,
+          "sqlType": "INTEGER"
+        },
+        {
+          "name": "o_orderstatus",
+          "type": "text",
+          "nullable": false,
+          "sqlType": "CHAR(1)"
+        },
+        {
+          "name": "o_totalprice",
+          "type": "decimal",
+          "nullable": false,
+          "sqlType": "DECIMAL(15,2)"
+        },
+        {
+          "name": "o_orderdate",
+          "type": "date",
+          "nullable": false,
+          "sqlType": "DATE"
+        },
+        {
+          "name": "o_orderpriority",
+          "type": "text",
+          "nullable": false,
+          "sqlType": "CHAR(15)"
+        },
+        {
+          "name": "o_clerk",
+          "type": "text",
+          "nullable": false,
+          "sqlType": "CHAR(15)"
+        },
+        {
+          "name": "o_shippriority",
+          "type": "int",
+          "nullable": false,
+          "sqlType": "INTEGER"
+        },
+        {
+          "name": "o_comment",
+          "type": "text",
+          "nullable": false,
+          "sqlType": "VARCHAR(79)"
+        }
+      ],
+      "primaryKey": [
+        "o_orderkey"
+      ],
+      "groupFields": [
+        {
+          "field": "o_orderkey",
+          "distinct": 1500000
+        },
+        {
+          "field": "o_custkey",
+          "distinct": 99996
+        },
+        {
+          "field": "o_orderstatus",
+          "distinct": 3
+        }
+      ],
+      "filters": [
+        {
+          "field": "o_orderstatus",
+          "op": "=",
+          "value": "F",
+          "selectivity": 0.48627533,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "o_orderstatus",
+          "op": "=",
+          "value": "O",
+          "selectivity": 0.48802933,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "o_orderstatus",
+          "op": "=",
+          "value": "P",
+          "selectivity": 0.02569533,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "o_totalprice",
+          "op": "<=",
+          "value": 77894.7475,
+          "selectivity": 0.25,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "o_totalprice",
+          "op": "<=",
+          "value": 144409.04,
+          "selectivity": 0.5,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "o_totalprice",
+          "op": "<=",
+          "value": 215500.225,
+          "selectivity": 0.75,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "o_orderdate",
+          "op": "<=",
+          "value": "1993-08-27",
+          "selectivity": 0.25030267,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "o_orderdate",
+          "op": "<=",
+          "value": "1995-04-20",
+          "selectivity": 0.500286,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "o_orderdate",
+          "op": "<=",
+          "value": "1996-12-10",
+          "selectivity": 0.75032133,
+          "queries": 0,
+          "origin": "dataset.json"
+        }
+      ],
+      "maxOccurrences": 1
+    },
+    {
+      "name": "lineitem",
+      "file": "lineitem.tbl",
+      "header": null,
+      "rows": 6001215,
+      "columns": [
+        {
+          "name": "l_orderkey",
+          "type": "int",
+          "nullable": false,
+          "sqlType": "INTEGER"
+        },
+        {
+          "name": "l_partkey",
+          "type": "int",
+          "nullable": false,
+          "sqlType": "INTEGER"
+        },
+        {
+          "name": "l_suppkey",
+          "type": "int",
+          "nullable": false,
+          "sqlType": "INTEGER"
+        },
+        {
+          "name": "l_linenumber",
+          "type": "int",
+          "nullable": false,
+          "sqlType": "INTEGER"
+        },
+        {
+          "name": "l_quantity",
+          "type": "decimal",
+          "nullable": false,
+          "sqlType": "DECIMAL(15,2)"
+        },
+        {
+          "name": "l_extendedprice",
+          "type": "decimal",
+          "nullable": false,
+          "sqlType": "DECIMAL(15,2)"
+        },
+        {
+          "name": "l_discount",
+          "type": "decimal",
+          "nullable": false,
+          "sqlType": "DECIMAL(15,2)"
+        },
+        {
+          "name": "l_tax",
+          "type": "decimal",
+          "nullable": false,
+          "sqlType": "DECIMAL(15,2)"
+        },
+        {
+          "name": "l_returnflag",
+          "type": "text",
+          "nullable": false,
+          "sqlType": "CHAR(1)"
+        },
+        {
+          "name": "l_linestatus",
+          "type": "text",
+          "nullable": false,
+          "sqlType": "CHAR(1)"
+        },
+        {
+          "name": "l_shipdate",
+          "type": "date",
+          "nullable": false,
+          "sqlType": "DATE"
+        },
+        {
+          "name": "l_commitdate",
+          "type": "date",
+          "nullable": false,
+          "sqlType": "DATE"
+        },
+        {
+          "name": "l_receiptdate",
+          "type": "date",
+          "nullable": false,
+          "sqlType": "DATE"
+        },
+        {
+          "name": "l_shipinstruct",
+          "type": "text",
+          "nullable": false,
+          "sqlType": "CHAR(25)"
+        },
+        {
+          "name": "l_shipmode",
+          "type": "text",
+          "nullable": false,
+          "sqlType": "CHAR(10)"
+        },
+        {
+          "name": "l_comment",
+          "type": "text",
+          "nullable": false,
+          "sqlType": "VARCHAR(44)"
+        }
+      ],
+      "primaryKey": [
+        "l_orderkey",
+        "l_linenumber"
+      ],
+      "groupFields": [
+        {
+          "field": "l_orderkey",
+          "distinct": 1500000
+        },
+        {
+          "field": "l_partkey",
+          "distinct": 200000
+        },
+        {
+          "field": "l_suppkey",
+          "distinct": 10000
+        },
+        {
+          "field": "l_shipmode",
+          "distinct": 7
+        }
+      ],
+      "filters": [
+        {
+          "field": "l_quantity",
+          "op": "<=",
+          "value": 13,
+          "selectivity": 0.25964109,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "l_quantity",
+          "op": "<=",
+          "value": 26,
+          "selectivity": 0.51974975,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "l_quantity",
+          "op": "<=",
+          "value": 38,
+          "selectivity": 0.76003443,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "l_shipdate",
+          "op": "<=",
+          "value": "1993-10-26",
+          "selectivity": 0.25001237,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "l_shipdate",
+          "op": "<=",
+          "value": "1995-06-19",
+          "selectivity": 0.50010223,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "l_shipdate",
+          "op": "<=",
+          "value": "1997-02-09",
+          "selectivity": 0.75036039,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "l_shipmode",
+          "op": "=",
+          "value": "AIR",
+          "selectivity": 0.14298838,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "l_shipmode",
+          "op": "=",
+          "value": "FOB",
+          "selectivity": 0.1428584,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "l_shipmode",
+          "op": "=",
+          "value": "MAIL",
+          "selectivity": 0.14287124,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "l_shipmode",
+          "op": "=",
+          "value": "RAIL",
+          "selectivity": 0.14271843,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "l_shipmode",
+          "op": "=",
+          "value": "REG AIR",
+          "selectivity": 0.14278242,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "l_shipmode",
+          "op": "=",
+          "value": "SHIP",
+          "selectivity": 0.14297705,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "l_shipmode",
+          "op": "=",
+          "value": "TRUCK",
+          "selectivity": 0.14280408,
+          "queries": 0,
+          "origin": "dataset.json"
+        }
+      ],
+      "maxOccurrences": 1
+    }
+  ],
+  "joins": [
+    {
+      "left": "lineitem.l_partkey",
+      "right": "part.p_partkey",
+      "queries": 0,
+      "origin": "dataset.json"
+    },
+    {
+      "left": "lineitem.l_suppkey",
+      "right": "supplier.s_suppkey",
+      "queries": 0,
+      "origin": "dataset.json"
+    },
+    {
+      "left": "partsupp.ps_partkey",
+      "right": "part.p_partkey",
+      "queries": 0,
+      "origin": "foreign key"
+    },
+    {
+      "left": "partsupp.ps_suppkey",
+      "right": "supplier.s_suppkey",
+      "queries": 0,
+      "origin": "foreign key"
+    },
+    {
+      "left": "orders.o_custkey",
+      "right": "customer.c_custkey",
+      "queries": 0,
+      "origin": "foreign key"
+    },
+    {
+      "left": "lineitem.l_orderkey",
+      "right": "orders.o_orderkey",
+      "queries": 0,
+      "origin": "foreign key"
+    },
+    {
+      "left": "lineitem.l_partkey",
+      "right": "partsupp.ps_partkey",
+      "queries": 0,
+      "origin": "foreign key"
+    },
+    {
+      "left": "lineitem.l_suppkey",
+      "right": "partsupp.ps_suppkey",
+      "queries": 0,
+      "origin": "foreign key"
+    }
+  ]
+}

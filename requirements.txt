@@ -1,0 +1,5 @@
+# Generating jobs (RunGenerator.py): Python >= 3.8, tested up to Python 3.13 with the latest versions.
+# Labeling needs requirements-labeling.txt instead.
+numpy>=1.19
+pandas>=1.0
+networkx>=2.4

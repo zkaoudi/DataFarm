@@ -1,0 +1,1056 @@
+{
+  "name": "example",
+  "about": "A small web shop with customers, products, orders, order items and reviews: the example of how to add a dataset to DataFarm. The data in data/ is synthetic.",
+  "format": {
+    "extension": ".csv",
+    "delimiter": ",",
+    "quote": "\"",
+    "escape": null,
+    "null": "",
+    "header": true,
+    "encoding": "utf-8"
+  },
+  "measuredOn": {
+    "dataDir": "datasets/example/data",
+    "date": "2026-11-30"
+  },
+  "tables": [
+    {
+      "name": "customers",
+      "file": "customers.csv",
+      "header": "id,name,country,segment,signup_date",
+      "rows": 300,
+      "columns": [
+        {
+          "name": "id",
+          "type": "int",
+          "nullable": false,
+          "sqlType": "INTEGER"
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "nullable": false,
+          "sqlType": "VARCHAR(64)"
+        },
+        {
+          "name": "country",
+          "type": "text",
+          "nullable": false,
+          "sqlType": "CHAR(2)"
+        },
+        {
+          "name": "segment",
+          "type": "text",
+          "nullable": false,
+          "sqlType": "VARCHAR(16)"
+        },
+        {
+          "name": "signup_date",
+          "type": "date",
+          "nullable": false,
+          "sqlType": "DATE"
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "groupFields": [
+        {
+          "field": "segment",
+          "distinct": 3
+        },
+        {
+          "field": "country",
+          "distinct": 8
+        }
+      ],
+      "filters": [
+        {
+          "field": "segment",
+          "op": "=",
+          "value": "business",
+          "selectivity": 0.29,
+          "queries": 1,
+          "origin": "queries"
+        },
+        {
+          "field": "name",
+          "op": "like",
+          "value": "A%",
+          "selectivity": 0.09,
+          "queries": 1,
+          "origin": "queries"
+        },
+        {
+          "field": "country",
+          "op": "=",
+          "value": "DK",
+          "selectivity": 0.13666667,
+          "queries": 1,
+          "origin": "queries"
+        },
+        {
+          "field": "signup_date",
+          "op": "between",
+          "value": [
+            "2022-01-01",
+            "2022-12-31"
+          ],
+          "selectivity": 0.2,
+          "queries": 1,
+          "origin": "queries"
+        },
+        {
+          "field": "country",
+          "op": "=",
+          "value": "DE",
+          "selectivity": 0.12333333,
+          "queries": 0,
+          "origin": "data"
+        },
+        {
+          "field": "country",
+          "op": "=",
+          "value": "FR",
+          "selectivity": 0.13,
+          "queries": 0,
+          "origin": "data"
+        },
+        {
+          "field": "country",
+          "op": "=",
+          "value": "GR",
+          "selectivity": 0.11666667,
+          "queries": 0,
+          "origin": "data"
+        },
+        {
+          "field": "country",
+          "op": "=",
+          "value": "NL",
+          "selectivity": 0.11666667,
+          "queries": 0,
+          "origin": "data"
+        },
+        {
+          "field": "country",
+          "op": "=",
+          "value": "NO",
+          "selectivity": 0.13,
+          "queries": 0,
+          "origin": "data"
+        },
+        {
+          "field": "country",
+          "op": "=",
+          "value": "SE",
+          "selectivity": 0.10333333,
+          "queries": 0,
+          "origin": "data"
+        },
+        {
+          "field": "country",
+          "op": "=",
+          "value": "US",
+          "selectivity": 0.14333333,
+          "queries": 0,
+          "origin": "data"
+        },
+        {
+          "field": "segment",
+          "op": "=",
+          "value": "consumer",
+          "selectivity": 0.62666667,
+          "queries": 0,
+          "origin": "data"
+        },
+        {
+          "field": "segment",
+          "op": "=",
+          "value": "public",
+          "selectivity": 0.08333333,
+          "queries": 0,
+          "origin": "data"
+        },
+        {
+          "field": "signup_date",
+          "op": "<=",
+          "value": "2021-03-22",
+          "selectivity": 0.25333333,
+          "queries": 0,
+          "origin": "data"
+        },
+        {
+          "field": "signup_date",
+          "op": "<=",
+          "value": "2022-05-05",
+          "selectivity": 0.50333333,
+          "queries": 0,
+          "origin": "data"
+        },
+        {
+          "field": "signup_date",
+          "op": "<=",
+          "value": "2023-08-10",
+          "selectivity": 0.75333333,
+          "queries": 0,
+          "origin": "data"
+        }
+      ],
+      "maxOccurrences": 1
+    },
+    {
+      "name": "products",
+      "file": "products.csv",
+      "header": "id,name,category,price,supplier",
+      "rows": 80,
+      "columns": [
+        {
+          "name": "id",
+          "type": "int",
+          "nullable": false,
+          "sqlType": "INTEGER"
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "nullable": false,
+          "sqlType": "VARCHAR(64)"
+        },
+        {
+          "name": "category",
+          "type": "text",
+          "nullable": false,
+          "sqlType": "VARCHAR(16)"
+        },
+        {
+          "name": "price",
+          "type": "decimal",
+          "nullable": false,
+          "sqlType": "DECIMAL(8, 2)"
+        },
+        {
+          "name": "supplier",
+          "type": "text",
+          "nullable": true,
+          "sqlType": "VARCHAR(32)"
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "groupFields": [
+        {
+          "field": "supplier",
+          "distinct": 5
+        },
+        {
+          "field": "category",
+          "distinct": 6
+        }
+      ],
+      "filters": [
+        {
+          "field": "category",
+          "op": "in",
+          "value": [
+            "books",
+            "games"
+          ],
+          "selectivity": 0.275,
+          "queries": 1,
+          "origin": "queries"
+        },
+        {
+          "field": "price",
+          "op": "<",
+          "value": 20,
+          "selectivity": 0.1125,
+          "queries": 1,
+          "origin": "queries"
+        },
+        {
+          "field": "category",
+          "op": "=",
+          "value": "toys",
+          "selectivity": 0.175,
+          "queries": 1,
+          "origin": "queries"
+        },
+        {
+          "field": "category",
+          "op": "=",
+          "value": "garden",
+          "selectivity": 0.2125,
+          "queries": 1,
+          "origin": "queries"
+        },
+        {
+          "field": "supplier",
+          "op": "is null",
+          "value": null,
+          "selectivity": 0.1875,
+          "queries": 1,
+          "origin": "queries"
+        },
+        {
+          "field": "price",
+          "op": "between",
+          "value": [
+            10,
+            50
+          ],
+          "selectivity": 0.3,
+          "queries": 1,
+          "origin": "queries"
+        },
+        {
+          "field": "category",
+          "op": "=",
+          "value": "books",
+          "selectivity": 0.125,
+          "queries": 0,
+          "origin": "data"
+        },
+        {
+          "field": "category",
+          "op": "=",
+          "value": "games",
+          "selectivity": 0.15,
+          "queries": 0,
+          "origin": "data"
+        },
+        {
+          "field": "category",
+          "op": "=",
+          "value": "kitchen",
+          "selectivity": 0.1375,
+          "queries": 0,
+          "origin": "data"
+        },
+        {
+          "field": "category",
+          "op": "=",
+          "value": "sports",
+          "selectivity": 0.2,
+          "queries": 0,
+          "origin": "data"
+        },
+        {
+          "field": "price",
+          "op": "<=",
+          "value": 33.56,
+          "selectivity": 0.2625,
+          "queries": 0,
+          "origin": "data"
+        },
+        {
+          "field": "price",
+          "op": "<=",
+          "value": 70.34,
+          "selectivity": 0.5125,
+          "queries": 0,
+          "origin": "data"
+        },
+        {
+          "field": "price",
+          "op": "<=",
+          "value": 93.83,
+          "selectivity": 0.75,
+          "queries": 0,
+          "origin": "data"
+        },
+        {
+          "field": "supplier",
+          "op": "=",
+          "value": "Acme, Inc.",
+          "selectivity": 0.2375,
+          "queries": 0,
+          "origin": "data"
+        },
+        {
+          "field": "supplier",
+          "op": "=",
+          "value": "Baltic Trading",
+          "selectivity": 0.15,
+          "queries": 0,
+          "origin": "data"
+        },
+        {
+          "field": "supplier",
+          "op": "=",
+          "value": "Hellas Goods",
+          "selectivity": 0.1875,
+          "queries": 0,
+          "origin": "data"
+        },
+        {
+          "field": "supplier",
+          "op": "=",
+          "value": "Nordic Supply",
+          "selectivity": 0.2375,
+          "queries": 0,
+          "origin": "data"
+        }
+      ],
+      "maxOccurrences": 1
+    },
+    {
+      "name": "orders",
+      "file": "orders.csv",
+      "header": "id,customer_id,order_date,status,note",
+      "rows": 1500,
+      "columns": [
+        {
+          "name": "id",
+          "type": "int",
+          "nullable": false,
+          "sqlType": "INTEGER"
+        },
+        {
+          "name": "customer_id",
+          "type": "int",
+          "nullable": false,
+          "sqlType": "INTEGER"
+        },
+        {
+          "name": "order_date",
+          "type": "date",
+          "nullable": false,
+          "sqlType": "DATE"
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "nullable": false,
+          "sqlType": "VARCHAR(12)"
+        },
+        {
+          "name": "note",
+          "type": "text",
+          "nullable": true,
+          "sqlType": "TEXT"
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "groupFields": [
+        {
+          "field": "customer_id",
+          "distinct": 298
+        },
+        {
+          "field": "status",
+          "distinct": 5
+        },
+        {
+          "field": "note",
+          "distinct": 5
+        }
+      ],
+      "filters": [
+        {
+          "field": "status",
+          "op": "=",
+          "value": "shipped",
+          "selectivity": 0.34866667,
+          "queries": 1,
+          "origin": "queries"
+        },
+        {
+          "field": "order_date",
+          "op": ">=",
+          "value": "2024-01-01",
+          "selectivity": 0.33333333,
+          "queries": 1,
+          "origin": "queries"
+        },
+        {
+          "field": "note",
+          "op": "is not null",
+          "value": null,
+          "selectivity": 0.61533333,
+          "queries": 1,
+          "origin": "queries"
+        },
+        {
+          "field": "status",
+          "op": "in",
+          "value": [
+            "returned",
+            "cancelled"
+          ],
+          "selectivity": 0.152,
+          "queries": 1,
+          "origin": "queries"
+        },
+        {
+          "field": "status",
+          "op": "!=",
+          "value": "cancelled",
+          "selectivity": 0.922,
+          "queries": 1,
+          "origin": "queries"
+        },
+        {
+          "field": "status",
+          "op": "=",
+          "value": "delivered",
+          "selectivity": 0.428,
+          "queries": 1,
+          "origin": "queries"
+        },
+        {
+          "field": "order_date",
+          "op": "<=",
+          "value": "2022-10-05",
+          "selectivity": 0.25066667,
+          "queries": 0,
+          "origin": "data"
+        },
+        {
+          "field": "order_date",
+          "op": "<=",
+          "value": "2023-07-05",
+          "selectivity": 0.502,
+          "queries": 0,
+          "origin": "data"
+        },
+        {
+          "field": "order_date",
+          "op": "<=",
+          "value": "2024-04-01",
+          "selectivity": 0.75066667,
+          "queries": 0,
+          "origin": "data"
+        },
+        {
+          "field": "status",
+          "op": "=",
+          "value": "cancelled",
+          "selectivity": 0.078,
+          "queries": 0,
+          "origin": "data"
+        },
+        {
+          "field": "status",
+          "op": "=",
+          "value": "pending",
+          "selectivity": 0.07133333,
+          "queries": 0,
+          "origin": "data"
+        },
+        {
+          "field": "status",
+          "op": "=",
+          "value": "returned",
+          "selectivity": 0.074,
+          "queries": 0,
+          "origin": "data"
+        },
+        {
+          "field": "note",
+          "op": "=",
+          "value": "",
+          "selectivity": 0.116,
+          "queries": 0,
+          "origin": "data"
+        },
+        {
+          "field": "note",
+          "op": "=",
+          "value": "Call before delivery",
+          "selectivity": 0.12733333,
+          "queries": 0,
+          "origin": "data"
+        },
+        {
+          "field": "note",
+          "op": "=",
+          "value": "Gift, please wrap",
+          "selectivity": 0.12066667,
+          "queries": 0,
+          "origin": "data"
+        },
+        {
+          "field": "note",
+          "op": "=",
+          "value": "Leave at the door",
+          "selectivity": 0.13466667,
+          "queries": 0,
+          "origin": "data"
+        },
+        {
+          "field": "note",
+          "op": "=",
+          "value": "Ring twice, \"back\" entrance",
+          "selectivity": 0.11666667,
+          "queries": 0,
+          "origin": "data"
+        }
+      ],
+      "maxOccurrences": 1
+    },
+    {
+      "name": "order_items",
+      "file": "order_items.csv",
+      "header": "order_id,line_no,product_id,quantity,discount_code",
+      "rows": 4522,
+      "columns": [
+        {
+          "name": "order_id",
+          "type": "int",
+          "nullable": false,
+          "sqlType": "INTEGER"
+        },
+        {
+          "name": "line_no",
+          "type": "int",
+          "nullable": false,
+          "sqlType": "INTEGER"
+        },
+        {
+          "name": "product_id",
+          "type": "int",
+          "nullable": false,
+          "sqlType": "INTEGER"
+        },
+        {
+          "name": "quantity",
+          "type": "int",
+          "nullable": false,
+          "sqlType": "INTEGER"
+        },
+        {
+          "name": "discount_code",
+          "type": "text",
+          "nullable": true,
+          "sqlType": "VARCHAR(8)"
+        }
+      ],
+      "primaryKey": [
+        "order_id",
+        "line_no"
+      ],
+      "groupFields": [
+        {
+          "field": "order_id",
+          "distinct": 1500
+        },
+        {
+          "field": "product_id",
+          "distinct": 80
+        },
+        {
+          "field": "discount_code",
+          "distinct": 4
+        },
+        {
+          "field": "line_no",
+          "distinct": 5
+        }
+      ],
+      "filters": [
+        {
+          "field": "quantity",
+          "op": ">",
+          "value": 3,
+          "selectivity": 0.62140646,
+          "queries": 1,
+          "origin": "queries"
+        },
+        {
+          "field": "discount_code",
+          "op": "is null",
+          "value": null,
+          "selectivity": 0.50022114,
+          "queries": 1,
+          "origin": "queries"
+        },
+        {
+          "field": "line_no",
+          "op": "=",
+          "value": 1,
+          "selectivity": 0.33171163,
+          "queries": 0,
+          "origin": "data"
+        },
+        {
+          "field": "line_no",
+          "op": "=",
+          "value": 2,
+          "selectivity": 0.26603273,
+          "queries": 0,
+          "origin": "data"
+        },
+        {
+          "field": "line_no",
+          "op": "=",
+          "value": 3,
+          "selectivity": 0.20190181,
+          "queries": 0,
+          "origin": "data"
+        },
+        {
+          "field": "line_no",
+          "op": "=",
+          "value": 4,
+          "selectivity": 0.1340115,
+          "queries": 0,
+          "origin": "data"
+        },
+        {
+          "field": "line_no",
+          "op": "=",
+          "value": 5,
+          "selectivity": 0.06634233,
+          "queries": 0,
+          "origin": "data"
+        },
+        {
+          "field": "quantity",
+          "op": "=",
+          "value": 1,
+          "selectivity": 0.12870411,
+          "queries": 0,
+          "origin": "data"
+        },
+        {
+          "field": "quantity",
+          "op": "=",
+          "value": 2,
+          "selectivity": 0.1291464,
+          "queries": 0,
+          "origin": "data"
+        },
+        {
+          "field": "quantity",
+          "op": "=",
+          "value": 3,
+          "selectivity": 0.12074303,
+          "queries": 0,
+          "origin": "data"
+        },
+        {
+          "field": "quantity",
+          "op": "=",
+          "value": 4,
+          "selectivity": 0.1216276,
+          "queries": 0,
+          "origin": "data"
+        },
+        {
+          "field": "quantity",
+          "op": "=",
+          "value": 5,
+          "selectivity": 0.11455108,
+          "queries": 0,
+          "origin": "data"
+        },
+        {
+          "field": "quantity",
+          "op": "=",
+          "value": 6,
+          "selectivity": 0.12781955,
+          "queries": 0,
+          "origin": "data"
+        },
+        {
+          "field": "quantity",
+          "op": "=",
+          "value": 7,
+          "selectivity": 0.12980982,
+          "queries": 0,
+          "origin": "data"
+        },
+        {
+          "field": "quantity",
+          "op": "=",
+          "value": 8,
+          "selectivity": 0.12759841,
+          "queries": 0,
+          "origin": "data"
+        },
+        {
+          "field": "discount_code",
+          "op": "=",
+          "value": "SPRING10",
+          "selectivity": 0.16674038,
+          "queries": 0,
+          "origin": "data"
+        },
+        {
+          "field": "discount_code",
+          "op": "=",
+          "value": "VIP",
+          "selectivity": 0.17160548,
+          "queries": 0,
+          "origin": "data"
+        },
+        {
+          "field": "discount_code",
+          "op": "=",
+          "value": "WELCOME",
+          "selectivity": 0.16143299,
+          "queries": 0,
+          "origin": "data"
+        }
+      ],
+      "maxOccurrences": 1
+    },
+    {
+      "name": "reviews",
+      "file": "reviews.csv",
+      "header": "id,product_id,customer_id,rating,body,created_at",
+      "rows": 600,
+      "columns": [
+        {
+          "name": "id",
+          "type": "int",
+          "nullable": false,
+          "sqlType": "INTEGER"
+        },
+        {
+          "name": "product_id",
+          "type": "int",
+          "nullable": false,
+          "sqlType": "INTEGER"
+        },
+        {
+          "name": "customer_id",
+          "type": "int",
+          "nullable": true,
+          "sqlType": "INTEGER"
+        },
+        {
+          "name": "rating",
+          "type": "int",
+          "nullable": false,
+          "sqlType": "INTEGER"
+        },
+        {
+          "name": "body",
+          "type": "text",
+          "nullable": true,
+          "sqlType": "TEXT"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": true,
+          "sqlType": "TIMESTAMP"
+        }
+      ],
+      "primaryKey": [
+        "id"
+      ],
+      "groupFields": [
+        {
+          "field": "product_id",
+          "distinct": 80
+        },
+        {
+          "field": "customer_id",
+          "distinct": 240
+        },
+        {
+          "field": "rating",
+          "distinct": 5
+        },
+        {
+          "field": "body",
+          "distinct": 7
+        }
+      ],
+      "filters": [
+        {
+          "field": "rating",
+          "op": ">=",
+          "value": 4,
+          "selectivity": 0.41333333,
+          "queries": 1,
+          "origin": "queries"
+        },
+        {
+          "field": "body",
+          "op": "like",
+          "value": "%great%",
+          "selectivity": 0.38166667,
+          "queries": 1,
+          "origin": "queries"
+        },
+        {
+          "field": "rating",
+          "op": "=",
+          "value": 1,
+          "selectivity": 0.21,
+          "queries": 1,
+          "origin": "queries"
+        },
+        {
+          "field": "created_at",
+          "op": ">=",
+          "value": "2024-01-01 00:00:00.000",
+          "selectivity": 0.465,
+          "queries": 1,
+          "origin": "queries"
+        },
+        {
+          "field": "rating",
+          "op": "<=",
+          "value": 2,
+          "selectivity": 0.37833333,
+          "queries": 1,
+          "origin": "queries"
+        },
+        {
+          "field": "rating",
+          "op": "=",
+          "value": 2,
+          "selectivity": 0.16833333,
+          "queries": 0,
+          "origin": "data"
+        },
+        {
+          "field": "rating",
+          "op": "=",
+          "value": 3,
+          "selectivity": 0.20833333,
+          "queries": 0,
+          "origin": "data"
+        },
+        {
+          "field": "rating",
+          "op": "=",
+          "value": 4,
+          "selectivity": 0.2,
+          "queries": 0,
+          "origin": "data"
+        },
+        {
+          "field": "rating",
+          "op": "=",
+          "value": 5,
+          "selectivity": 0.21333333,
+          "queries": 0,
+          "origin": "data"
+        },
+        {
+          "field": "body",
+          "op": "=",
+          "value": "",
+          "selectivity": 0.12,
+          "queries": 0,
+          "origin": "data"
+        },
+        {
+          "field": "body",
+          "op": "=",
+          "value": "Broke after a week",
+          "selectivity": 0.12,
+          "queries": 0,
+          "origin": "data"
+        },
+        {
+          "field": "body",
+          "op": "=",
+          "value": "Exactly as described",
+          "selectivity": 0.13833333,
+          "queries": 0,
+          "origin": "data"
+        },
+        {
+          "field": "body",
+          "op": "=",
+          "value": "The \"best\" one I have",
+          "selectivity": 0.11166667,
+          "queries": 0,
+          "origin": "data"
+        },
+        {
+          "field": "body",
+          "op": "=",
+          "value": "great gift for kids",
+          "selectivity": 0.13333333,
+          "queries": 0,
+          "origin": "data"
+        },
+        {
+          "field": "body",
+          "op": "=",
+          "value": "great value",
+          "selectivity": 0.12666667,
+          "queries": 0,
+          "origin": "data"
+        },
+        {
+          "field": "body",
+          "op": "=",
+          "value": "not great, not terrible",
+          "selectivity": 0.12166667,
+          "queries": 0,
+          "origin": "data"
+        },
+        {
+          "field": "created_at",
+          "op": "<=",
+          "value": "2023-07-09 01:23:22.995",
+          "selectivity": 0.22833333,
+          "queries": 0,
+          "origin": "data"
+        },
+        {
+          "field": "created_at",
+          "op": "<=",
+          "value": "2024-01-15 07:54:32.070",
+          "selectivity": 0.455,
+          "queries": 0,
+          "origin": "data"
+        },
+        {
+          "field": "created_at",
+          "op": "<=",
+          "value": "2024-06-30 19:58:04.626",
+          "selectivity": 0.68166667,
+          "queries": 0,
+          "origin": "data"
+        }
+      ],
+      "maxOccurrences": 1
+    }
+  ],
+  "joins": [
+    {
+      "left": "orders.customer_id",
+      "right": "customers.id",
+      "queries": 5,
+      "origin": "queries"
+    },
+    {
+      "left": "products.id",
+      "right": "order_items.product_id",
+      "queries": 4,
+      "origin": "queries"
+    },
+    {
+      "left": "order_items.order_id",
+      "right": "orders.id",
+      "queries": 4,
+      "origin": "queries"
+    },
+    {
+      "left": "reviews.product_id",
+      "right": "products.id",
+      "queries": 3,
+      "origin": "queries"
+    },
+    {
+      "left": "reviews.customer_id",
+      "right": "customers.id",
+      "queries": 2,
+      "origin": "queries"
+    }
+  ]
+}

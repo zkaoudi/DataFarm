@@ -1,0 +1,3014 @@
+{
+  "name": "imdb-kaggle",
+  "about": "The IMDb dataset (Kaggle) of the original DataFarm paper (Ventura et al., SIGMOD 2021): five tables of the IMDb dump, preprocessed into ';'-separated files. Filters, selectivities, group-by fields and their distinct counts are those of the original DataFarm, measured on the paper's data.",
+  "format": {
+    "extension": ".csv",
+    "delimiter": ";",
+    "quote": null,
+    "escape": null,
+    "null": "",
+    "header": false,
+    "encoding": "utf-8"
+  },
+  "measuredOn": null,
+  "tables": [
+    {
+      "name": "name_basics",
+      "file": "name.basics.csv",
+      "header": null,
+      "rows": null,
+      "columns": [
+        {
+          "name": "nconst",
+          "type": "text",
+          "nullable": false,
+          "sqlType": "TEXT"
+        },
+        {
+          "name": "primaryname",
+          "type": "text",
+          "nullable": true,
+          "sqlType": "TEXT"
+        },
+        {
+          "name": "birthyear",
+          "type": "int",
+          "nullable": true,
+          "sqlType": "INTEGER"
+        },
+        {
+          "name": "deathyear",
+          "type": "int",
+          "nullable": true,
+          "sqlType": "INTEGER"
+        },
+        {
+          "name": "primaryprofession",
+          "type": "text",
+          "nullable": true,
+          "sqlType": "TEXT"
+        },
+        {
+          "name": "knownfortitles",
+          "type": "text",
+          "nullable": true,
+          "sqlType": "TEXT"
+        }
+      ],
+      "primaryKey": [
+        "nconst"
+      ],
+      "groupFields": [
+        {
+          "field": "primaryprofession",
+          "distinct": 19674
+        }
+      ],
+      "filters": [
+        {
+          "field": "birthyear",
+          "op": "<=",
+          "value": 1869,
+          "selectivity": 0.95,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "deathyear",
+          "op": "<=",
+          "value": 1991,
+          "selectivity": 0.99,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "primaryprofession",
+          "op": "like",
+          "value": "%actor%",
+          "selectivity": 0.2334343388368392,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "primaryprofession",
+          "op": "like",
+          "value": "%actress%",
+          "selectivity": 0.13995941930725725,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "primaryprofession",
+          "op": "like",
+          "value": "%animation_department%",
+          "selectivity": 0.015487350353031844,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "primaryprofession",
+          "op": "like",
+          "value": "%art_department%",
+          "selectivity": 0.03521060914082987,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "primaryprofession",
+          "op": "like",
+          "value": "%art_director%",
+          "selectivity": 0.007280181220884887,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "primaryprofession",
+          "op": "like",
+          "value": "%assistant%",
+          "selectivity": 0.020137015444924335,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "primaryprofession",
+          "op": "like",
+          "value": "%assistant_director%",
+          "selectivity": 0.01983653213842992,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "primaryprofession",
+          "op": "like",
+          "value": "%camera_department%",
+          "selectivity": 0.06051680245395387,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "primaryprofession",
+          "op": "like",
+          "value": "%casting_department%",
+          "selectivity": 0.0043183920291808625,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "primaryprofession",
+          "op": "like",
+          "value": "%casting_director%",
+          "selectivity": 0.002497265478339973,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "primaryprofession",
+          "op": "like",
+          "value": "%cinematographer%",
+          "selectivity": 0.028078610057726158,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "primaryprofession",
+          "op": "like",
+          "value": "%composer%",
+          "selectivity": 0.024074088185568936,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "primaryprofession",
+          "op": "like",
+          "value": "%costume_department%",
+          "selectivity": 0.011674260443442512,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "primaryprofession",
+          "op": "like",
+          "value": "%costume_designer%",
+          "selectivity": 0.006064346265511498,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "primaryprofession",
+          "op": "like",
+          "value": "%director%",
+          "selectivity": 0.07986389074188072,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "primaryprofession",
+          "op": "like",
+          "value": "%editor%",
+          "selectivity": 0.03653858471332883,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "primaryprofession",
+          "op": "like",
+          "value": "%editorial_department%",
+          "selectivity": 0.014322488405442806,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "primaryprofession",
+          "op": "like",
+          "value": "%electrical_department%",
+          "selectivity": 5.14878866508592e-07,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "primaryprofession",
+          "op": "like",
+          "value": "%executive%",
+          "selectivity": 0.002512299941242024,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "primaryprofession",
+          "op": "like",
+          "value": "%legal%",
+          "selectivity": 0.00032076953383485283,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "primaryprofession",
+          "op": "like",
+          "value": "%location_management%",
+          "selectivity": 0.006030673187641836,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "primaryprofession",
+          "op": "like",
+          "value": "%make_up_department%",
+          "selectivity": 0.017332058355958826,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "primaryprofession",
+          "op": "like",
+          "value": "%manager%",
+          "selectivity": 0.01740362651840352,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "primaryprofession",
+          "op": "like",
+          "value": "%miscellaneous%",
+          "selectivity": 0.10420520105916761,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "primaryprofession",
+          "op": "like",
+          "value": "%music_department%",
+          "selectivity": 0.018660033928457786,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "primaryprofession",
+          "op": "like",
+          "value": "%nan%",
+          "selectivity": 0.0,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "primaryprofession",
+          "op": "like",
+          "value": "%producer%",
+          "selectivity": 0.08735630503154045,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "primaryprofession",
+          "op": "like",
+          "value": "%production_department%",
+          "selectivity": 6.178546398103104e-07,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "primaryprofession",
+          "op": "like",
+          "value": "%production_designer%",
+          "selectivity": 0.006468114272627536,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "primaryprofession",
+          "op": "like",
+          "value": "%production_manager%",
+          "selectivity": 0.016329486227093296,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "primaryprofession",
+          "op": "like",
+          "value": "%publicist%",
+          "selectivity": 0.0003360099482835071,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "primaryprofession",
+          "op": "like",
+          "value": "%script_department%",
+          "selectivity": 0.005979391252537581,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "primaryprofession",
+          "op": "like",
+          "value": "%set_decorator%",
+          "selectivity": 0.004366996594179274,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "primaryprofession",
+          "op": "like",
+          "value": "%sound_department%",
+          "selectivity": 0.030538495330357608,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "primaryprofession",
+          "op": "like",
+          "value": "%soundtrack%",
+          "selectivity": 0.01367435888828179,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "primaryprofession",
+          "op": "like",
+          "value": "%special_effects%",
+          "selectivity": 0.005551732866015544,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "primaryprofession",
+          "op": "like",
+          "value": "%stunts%",
+          "selectivity": 0.006967134870047663,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "primaryprofession",
+          "op": "like",
+          "value": "%talent_agent%",
+          "selectivity": 0.0011667155115084695,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "primaryprofession",
+          "op": "like",
+          "value": "%transportation_department%",
+          "selectivity": 0.0074658465401478856,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "primaryprofession",
+          "op": "like",
+          "value": "%visual_effects%",
+          "selectivity": 0.017380353993637333,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "primaryprofession",
+          "op": "like",
+          "value": "%writer%",
+          "selectivity": 0.06625636313047174,
+          "queries": 0,
+          "origin": "dataset.json"
+        }
+      ],
+      "maxOccurrences": 1
+    },
+    {
+      "name": "title_basics",
+      "file": "title.basics.csv",
+      "header": null,
+      "rows": null,
+      "columns": [
+        {
+          "name": "titleid",
+          "type": "text",
+          "nullable": false,
+          "sqlType": "TEXT"
+        },
+        {
+          "name": "titletype",
+          "type": "text",
+          "nullable": true,
+          "sqlType": "TEXT"
+        },
+        {
+          "name": "primarytitle",
+          "type": "text",
+          "nullable": true,
+          "sqlType": "TEXT"
+        },
+        {
+          "name": "originaltitle",
+          "type": "text",
+          "nullable": true,
+          "sqlType": "TEXT"
+        },
+        {
+          "name": "isadult",
+          "type": "text",
+          "nullable": true,
+          "sqlType": "TEXT"
+        },
+        {
+          "name": "startyear",
+          "type": "int",
+          "nullable": true,
+          "sqlType": "INTEGER"
+        },
+        {
+          "name": "endyear",
+          "type": "int",
+          "nullable": true,
+          "sqlType": "INTEGER"
+        },
+        {
+          "name": "runtimeminutes",
+          "type": "int",
+          "nullable": true,
+          "sqlType": "INTEGER"
+        },
+        {
+          "name": "genres",
+          "type": "text",
+          "nullable": true,
+          "sqlType": "TEXT"
+        }
+      ],
+      "primaryKey": [
+        "titleid"
+      ],
+      "groupFields": [
+        {
+          "field": "isadult",
+          "distinct": 5
+        },
+        {
+          "field": "titletype",
+          "distinct": 10
+        }
+      ],
+      "filters": [
+        {
+          "field": "titletype",
+          "op": "=",
+          "value": "movie",
+          "selectivity": 0.08476158788090499,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "titletype",
+          "op": "=",
+          "value": "short",
+          "selectivity": 0.11250643123537413,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "titletype",
+          "op": "=",
+          "value": "tvEpisode",
+          "selectivity": 0.7026607729811453,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "titletype",
+          "op": "=",
+          "value": "tvMiniSeries",
+          "selectivity": 0.0044910768831961205,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "titletype",
+          "op": "=",
+          "value": "tvMovie",
+          "selectivity": 0.019034718001689706,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "titletype",
+          "op": "=",
+          "value": "tvSeries",
+          "selectivity": 0.027598159817088158,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "titletype",
+          "op": "=",
+          "value": "tvShort",
+          "selectivity": 0.0018286442284058677,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "titletype",
+          "op": "=",
+          "value": "tvSpecial",
+          "selectivity": 0.004131322862636715,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "titletype",
+          "op": "=",
+          "value": "video",
+          "selectivity": 0.03910681106354258,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "titletype",
+          "op": "=",
+          "value": "videoGame",
+          "selectivity": 0.0038804750460164276,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "isadult",
+          "op": "=",
+          "value": "0.0",
+          "selectivity": 0.97,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "isadult",
+          "op": "=",
+          "value": "1.0",
+          "selectivity": 0.03,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "startyear",
+          "op": "<=",
+          "value": 1992,
+          "selectivity": 0.25,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "startyear",
+          "op": "<=",
+          "value": 2008,
+          "selectivity": 0.5,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "startyear",
+          "op": "<=",
+          "value": 2015,
+          "selectivity": 0.75,
+          "queries": 0,
+          "origin": "dataset.json"
+        }
+      ],
+      "maxOccurrences": 1
+    },
+    {
+      "name": "title_akas",
+      "file": "title.akas.csv",
+      "header": null,
+      "rows": null,
+      "columns": [
+        {
+          "name": "titleid",
+          "type": "text",
+          "nullable": false,
+          "sqlType": "TEXT"
+        },
+        {
+          "name": "ordering",
+          "type": "int",
+          "nullable": false,
+          "sqlType": "INTEGER"
+        },
+        {
+          "name": "title",
+          "type": "text",
+          "nullable": true,
+          "sqlType": "TEXT"
+        },
+        {
+          "name": "region",
+          "type": "text",
+          "nullable": true,
+          "sqlType": "TEXT"
+        },
+        {
+          "name": "language",
+          "type": "text",
+          "nullable": true,
+          "sqlType": "TEXT"
+        },
+        {
+          "name": "types",
+          "type": "text",
+          "nullable": true,
+          "sqlType": "TEXT"
+        },
+        {
+          "name": "attributes",
+          "type": "text",
+          "nullable": true,
+          "sqlType": "TEXT"
+        },
+        {
+          "name": "isoriginaltitle",
+          "type": "text",
+          "nullable": true,
+          "sqlType": "TEXT"
+        }
+      ],
+      "primaryKey": [
+        "titleid",
+        "ordering"
+      ],
+      "groupFields": [
+        {
+          "field": "region",
+          "distinct": 244
+        },
+        {
+          "field": "types",
+          "distinct": 15
+        },
+        {
+          "field": "isoriginaltitle",
+          "distinct": 2
+        }
+      ],
+      "filters": [
+        {
+          "field": "region",
+          "op": "=",
+          "value": "AD",
+          "selectivity": 1.447464458414889e-06,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "AE",
+          "selectivity": 4.776632712769133e-05,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "AF",
+          "selectivity": 9.098348024322158e-06,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "AG",
+          "selectivity": 8.271225476656508e-07,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "AI",
+          "selectivity": 5.169515922910318e-08,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "AL",
+          "selectivity": 8.45732804988128e-05,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "AM",
+          "selectivity": 2.346960229001284e-05,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "AN",
+          "selectivity": 1.2406838214984762e-06,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "AO",
+          "selectivity": 3.8254417829536346e-06,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "AQ",
+          "selectivity": 2.584757961455159e-07,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "AR",
+          "selectivity": 0.0021557915301720606,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "AS",
+          "selectivity": 2.067806369164127e-07,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "AT",
+          "selectivity": 0.0010730881152777238,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "AU",
+          "selectivity": 0.0028907416089322207,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "AW",
+          "selectivity": 1.3957692991857858e-06,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "AZ",
+          "selectivity": 2.9207764964443294e-05,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "BA",
+          "selectivity": 7.666392113676002e-05,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "BB",
+          "selectivity": 1.8610257322477144e-06,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "BD",
+          "selectivity": 8.322920635885611e-05,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "BE",
+          "selectivity": 0.0011470638881345703,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "BF",
+          "selectivity": 8.891567387405746e-06,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "BG",
+          "selectivity": 0.001082858500372024,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "BH",
+          "selectivity": 4.290698216015564e-06,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "BI",
+          "selectivity": 1.1889886622693731e-06,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "BJ",
+          "selectivity": 2.843233757600675e-06,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "BM",
+          "selectivity": 1.3957692991857858e-06,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "BN",
+          "selectivity": 5.169515922910318e-07,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "BO",
+          "selectivity": 2.2332308786972573e-05,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "BR",
+          "selectivity": 0.0038287502731442977,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "BS",
+          "selectivity": 4.652564330619285e-06,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "BT",
+          "selectivity": 2.3779773245387463e-06,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "BUMM",
+          "selectivity": 1.757635413789508e-06,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "BW",
+          "selectivity": 4.652564330619286e-07,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "BY",
+          "selectivity": 1.643906063485481e-05,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "BZ",
+          "selectivity": 1.1372935030402698e-06,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "CA",
+          "selectivity": 0.005002643948918773,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "CD",
+          "selectivity": 1.757635413789508e-06,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "CF",
+          "selectivity": 3.6186611460372224e-07,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "CG",
+          "selectivity": 3.3601853498917065e-06,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "CH",
+          "selectivity": 0.0003794424687416173,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "CI",
+          "selectivity": 2.739843439142468e-06,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "CK",
+          "selectivity": 2.067806369164127e-07,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "CL",
+          "selectivity": 0.00035545591485931343,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "CM",
+          "selectivity": 8.581396432031128e-06,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "CN",
+          "selectivity": 0.0004914141836318548,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "CO",
+          "selectivity": 0.000221462062137478,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "CR",
+          "selectivity": 2.2384003946201673e-05,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "CSHH",
+          "selectivity": 0.0003582991486169141,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "CSXX",
+          "selectivity": 1.1579715667319112e-05,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "CU",
+          "selectivity": 9.734198482840129e-05,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "CV",
+          "selectivity": 5.169515922910318e-07,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "CY",
+          "selectivity": 2.4400115156136698e-05,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "CZ",
+          "selectivity": 0.0006087104999226899,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "DDDE",
+          "selectivity": 0.0004427690387972687,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "DE",
+          "selectivity": 0.12266785689601276,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "DJ",
+          "selectivity": 5.169515922910318e-08,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "DK",
+          "selectivity": 0.0022973328761413453,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "DM",
+          "selectivity": 3.6186611460372224e-07,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "DO",
+          "selectivity": 8.286734024425239e-05,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "DZ",
+          "selectivity": 2.817386177986123e-05,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "EC",
+          "selectivity": 2.9673021397505223e-05,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "EE",
+          "selectivity": 0.00025894105257857783,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "EG",
+          "selectivity": 0.00020595351436874704,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "EH",
+          "selectivity": 1.5508547768730953e-07,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "ER",
+          "selectivity": 3.6186611460372224e-07,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "ES",
+          "selectivity": 0.12207201849073812,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "ET",
+          "selectivity": 4.549174012161079e-06,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "FI",
+          "selectivity": 0.003218127052330131,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "FJ",
+          "selectivity": 1.6025499361021983e-06,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "FO",
+          "selectivity": 1.6542450953313017e-06,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "FR",
+          "selectivity": 0.12468882745091532,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "GA",
+          "selectivity": 1.7059402545604048e-06,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "GB",
+          "selectivity": 0.00980383186232173,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "GD",
+          "selectivity": 1.5508547768730953e-07,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "GE",
+          "selectivity": 5.53655155343695e-05,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "GF",
+          "selectivity": 2.067806369164127e-07,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "GH",
+          "selectivity": 1.2355143055755658e-05,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "GI",
+          "selectivity": 2.843233757600675e-06,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "GL",
+          "selectivity": 1.809330573018611e-06,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "GM",
+          "selectivity": 4.135612738328254e-07,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "GN",
+          "selectivity": 1.2406838214984762e-06,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "GP",
+          "selectivity": 4.4974788529319765e-06,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "GQ",
+          "selectivity": 2.067806369164127e-07,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "GR",
+          "selectivity": 0.0036114755189043768,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "GT",
+          "selectivity": 8.839872228176642e-06,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "GU",
+          "selectivity": 2.5330628022260556e-06,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "GW",
+          "selectivity": 6.203419107492381e-07,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "GY",
+          "selectivity": 4.135612738328254e-07,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "HK",
+          "selectivity": 0.0009055957993754294,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "HN",
+          "selectivity": 3.980527260640944e-06,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "HR",
+          "selectivity": 0.00045595130440069,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "HT",
+          "selectivity": 6.255114266721484e-06,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "HU",
+          "selectivity": 0.0029143662966999205,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "ID",
+          "selectivity": 0.00015110495042666857,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "IE",
+          "selectivity": 0.00041082143039368295,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "IL",
+          "selectivity": 0.0005038727170060686,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "IM",
+          "selectivity": 9.822080253529604e-07,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "IN",
+          "selectivity": 0.11968070381511826,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "IQ",
+          "selectivity": 1.287209464804669e-05,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "IR",
+          "selectivity": 0.00037225684160877194,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "IS",
+          "selectivity": 7.563001795217794e-05,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "IT",
+          "selectivity": 0.12146661648100608,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "JE",
+          "selectivity": 1.0339031845820635e-07,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "JM",
+          "selectivity": 1.0028860890446015e-05,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "JO",
+          "selectivity": 1.1321239871173596e-05,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "JP",
+          "selectivity": 0.1220819439613101,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "KE",
+          "selectivity": 1.5922109042563777e-05,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "KG",
+          "selectivity": 5.479686878284936e-06,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "KH",
+          "selectivity": 9.408518979696778e-06,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "KI",
+          "selectivity": 1.0339031845820635e-07,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "KM",
+          "selectivity": 2.584757961455159e-07,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "KN",
+          "selectivity": 1.0339031845820635e-07,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "KP",
+          "selectivity": 1.6852621908687635e-05,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "KR",
+          "selectivity": 0.0005810018945758906,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "KW",
+          "selectivity": 7.082236814387135e-06,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "KY",
+          "selectivity": 9.305128661238572e-07,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "KZ",
+          "selectivity": 2.0471283054724856e-05,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "LA",
+          "selectivity": 3.1534047129752935e-06,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "LB",
+          "selectivity": 5.019599961145918e-05,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "LC",
+          "selectivity": 4.652564330619286e-07,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "LI",
+          "selectivity": 1.8610257322477144e-06,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "LK",
+          "selectivity": 3.5928135664226705e-05,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "LR",
+          "selectivity": 5.686467515201349e-07,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "LS",
+          "selectivity": 5.686467515201349e-07,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "LT",
+          "selectivity": 0.0003631584935844498,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "LU",
+          "selectivity": 2.5175542544573245e-05,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "LV",
+          "selectivity": 6.859947629701992e-05,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "LY",
+          "selectivity": 1.2406838214984762e-06,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "MA",
+          "selectivity": 3.2671340632793205e-05,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "MC",
+          "selectivity": 4.083917579099151e-06,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "MD",
+          "selectivity": 5.479686878284936e-06,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "ME",
+          "selectivity": 3.3084901906626033e-06,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "MG",
+          "selectivity": 1.3957692991857858e-06,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "MH",
+          "selectivity": 4.135612738328254e-07,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "MK",
+          "selectivity": 2.863911821292316e-05,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "ML",
+          "selectivity": 2.946624076058881e-06,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "MM",
+          "selectivity": 4.290698216015564e-06,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "MN",
+          "selectivity": 7.4441029289908575e-06,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "MO",
+          "selectivity": 3.4635756683499127e-06,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "MP",
+          "selectivity": 5.169515922910318e-08,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "MQ",
+          "selectivity": 9.822080253529604e-07,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "MR",
+          "selectivity": 6.203419107492381e-07,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "MS",
+          "selectivity": 1.0339031845820635e-07,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "MT",
+          "selectivity": 1.0390727005049739e-05,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "MU",
+          "selectivity": 2.894928916829778e-06,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "MV",
+          "selectivity": 1.447464458414889e-06,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "MW",
+          "selectivity": 8.271225476656508e-07,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "MX",
+          "selectivity": 0.0023311415102771787,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "MY",
+          "selectivity": 0.00010292506202514443,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "MZ",
+          "selectivity": 4.4974788529319765e-06,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "NC",
+          "selectivity": 5.686467515201349e-07,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "NE",
+          "selectivity": 2.4296724837678494e-06,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "NG",
+          "selectivity": 0.00021112303029165736,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "NI",
+          "selectivity": 4.23900305678646e-06,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "NL",
+          "selectivity": 0.0014396584893712943,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "NO",
+          "selectivity": 0.0009717139080294524,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "NP",
+          "selectivity": 2.8380642416777644e-05,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "NR",
+          "selectivity": 5.169515922910318e-08,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "NU",
+          "selectivity": 5.169515922910318e-08,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "NZ",
+          "selectivity": 0.0002807047146140302,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "OM",
+          "selectivity": 7.754273884365476e-07,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "PA",
+          "selectivity": 2.408994420076208e-05,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "PE",
+          "selectivity": 0.0002965751284973649,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "PF",
+          "selectivity": 9.305128661238572e-07,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "PG",
+          "selectivity": 8.78817706894754e-07,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "PH",
+          "selectivity": 0.0007773918044872535,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "PK",
+          "selectivity": 0.00011160984877563376,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "PL",
+          "selectivity": 0.0024914481990466275,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "PR",
+          "selectivity": 5.303923336905986e-05,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "PS",
+          "selectivity": 8.736481909718437e-06,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "PT",
+          "selectivity": 0.11952494630036097,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "PW",
+          "selectivity": 5.169515922910318e-08,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "PY",
+          "selectivity": 1.1579715667319112e-05,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "QA",
+          "selectivity": 1.0649202801195255e-05,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "RE",
+          "selectivity": 9.822080253529604e-07,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "RO",
+          "selectivity": 0.0010330243668751687,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "RS",
+          "selectivity": 0.0008028775179872014,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "RU",
+          "selectivity": 0.002782647030984166,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "RW",
+          "selectivity": 2.998319235287984e-06,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "SA",
+          "selectivity": 1.1528020508090008e-05,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "SB",
+          "selectivity": 2.067806369164127e-07,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "SC",
+          "selectivity": 2.067806369164127e-07,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "SD",
+          "selectivity": 2.4813676429969525e-06,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "SE",
+          "selectivity": 0.0023700679651766933,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "SG",
+          "selectivity": 0.00013306333985571158,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "SH",
+          "selectivity": 1.0339031845820635e-07,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "SI",
+          "selectivity": 0.0003581957582984559,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "SK",
+          "selectivity": 0.00020223146290425161,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "SL",
+          "selectivity": 1.1889886622693731e-06,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "SM",
+          "selectivity": 8.167835158198301e-06,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "SN",
+          "selectivity": 9.92547057198781e-06,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "SO",
+          "selectivity": 6.203419107492381e-07,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "SR",
+          "selectivity": 7.754273884365476e-07,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "ST",
+          "selectivity": 1.0339031845820635e-07,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "SUHH",
+          "selectivity": 0.0013284105067102644,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "SV",
+          "selectivity": 4.187307897557357e-06,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "SY",
+          "selectivity": 1.431955910646158e-05,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "SZ",
+          "selectivity": 8.78817706894754e-07,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "TD",
+          "selectivity": 1.0339031845820635e-06,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "TG",
+          "selectivity": 1.6542450953313017e-06,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "TH",
+          "selectivity": 0.00011057594559105169,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "TJ",
+          "selectivity": 1.757635413789508e-06,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "TL",
+          "selectivity": 7.754273884365476e-07,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "TM",
+          "selectivity": 1.0855983438111667e-06,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "TN",
+          "selectivity": 2.8897594009068676e-05,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "TO",
+          "selectivity": 4.652564330619286e-07,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "TR",
+          "selectivity": 0.001571687926042424,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "TT",
+          "selectivity": 1.0494117323507944e-05,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "TV",
+          "selectivity": 2.584757961455159e-07,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "TW",
+          "selectivity": 0.0002944039318097426,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "TZ",
+          "selectivity": 4.083917579099151e-06,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "UA",
+          "selectivity": 0.00048092006630834686,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "UG",
+          "selectivity": 7.4441029289908575e-06,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "US",
+          "selectivity": 0.04534725215156545,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "UY",
+          "selectivity": 0.00029564461563124104,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "UZ",
+          "selectivity": 5.68646751520135e-06,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "VA",
+          "selectivity": 1.5508547768730953e-07,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "VC",
+          "selectivity": 3.1017095537461906e-07,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "VDVN",
+          "selectivity": 1.5508547768730952e-06,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "VE",
+          "selectivity": 0.000395829834217243,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "VG",
+          "selectivity": 5.169515922910318e-08,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "VI",
+          "selectivity": 5.014430445223008e-06,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "VN",
+          "selectivity": 0.00015069138915283577,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "VU",
+          "selectivity": 2.584757961455159e-07,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "WF",
+          "selectivity": 1.0339031845820635e-07,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "WS",
+          "selectivity": 1.0339031845820635e-07,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "XAS",
+          "selectivity": 1.6180584838709295e-05,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "XAU",
+          "selectivity": 5.169515922910318e-08,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "XEU",
+          "selectivity": 0.0002344375471039829,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "XKO",
+          "selectivity": 5.53138203751404e-06,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "XKV",
+          "selectivity": 8.994957705863953e-06,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "XNA",
+          "selectivity": 1.0339031845820635e-07,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "XPI",
+          "selectivity": 1.1372935030402698e-06,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "XSA",
+          "selectivity": 4.807649808306595e-06,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "XSI",
+          "selectivity": 3.6186611460372224e-07,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "XWG",
+          "selectivity": 0.002311187178814745,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "XWW",
+          "selectivity": 0.006028689469298012,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "XYU",
+          "selectivity": 0.0006636107590239974,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "YE",
+          "selectivity": 9.822080253529604e-07,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "YUCS",
+          "selectivity": 2.879420369061047e-05,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "ZA",
+          "selectivity": 0.00023030193436565465,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "ZM",
+          "selectivity": 1.499159617643992e-06,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "ZRCD",
+          "selectivity": 1.0339031845820635e-07,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "region",
+          "op": "=",
+          "value": "ZW",
+          "selectivity": 3.566965986808119e-06,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "types",
+          "op": "=",
+          "value": "alternative",
+          "selectivity": 0.0031792005974306163,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "types",
+          "op": "=",
+          "value": "dvd",
+          "selectivity": 0.0010479125727331504,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "types",
+          "op": "=",
+          "value": "festival",
+          "selectivity": 0.0006938007320137937,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "types",
+          "op": "=",
+          "value": "imdbDisplay",
+          "selectivity": 0.026857806416206723,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "types",
+          "op": "=",
+          "value": "original",
+          "selectivity": 0.020972932879884075,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "types",
+          "op": "=",
+          "value": "tv",
+          "selectivity": 0.0008409251551798213,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "types",
+          "op": "=",
+          "value": "video",
+          "selectivity": 0.0008189547125074526,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "types",
+          "op": "=",
+          "value": "working",
+          "selectivity": 0.0022419156654477465,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "isoriginaltitle",
+          "op": "=",
+          "value": "0.0",
+          "selectivity": 0.97,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "isoriginaltitle",
+          "op": "=",
+          "value": "1.0",
+          "selectivity": 0.03,
+          "queries": 0,
+          "origin": "dataset.json"
+        }
+      ],
+      "maxOccurrences": 1
+    },
+    {
+      "name": "title_principals",
+      "file": "title.principals.csv",
+      "header": null,
+      "rows": null,
+      "columns": [
+        {
+          "name": "titleid",
+          "type": "text",
+          "nullable": false,
+          "sqlType": "TEXT"
+        },
+        {
+          "name": "ordering",
+          "type": "int",
+          "nullable": false,
+          "sqlType": "INTEGER"
+        },
+        {
+          "name": "nconst",
+          "type": "text",
+          "nullable": true,
+          "sqlType": "TEXT"
+        },
+        {
+          "name": "category",
+          "type": "text",
+          "nullable": true,
+          "sqlType": "TEXT"
+        },
+        {
+          "name": "job",
+          "type": "text",
+          "nullable": true,
+          "sqlType": "TEXT"
+        },
+        {
+          "name": "characters",
+          "type": "text",
+          "nullable": true,
+          "sqlType": "TEXT"
+        }
+      ],
+      "primaryKey": [
+        "titleid",
+        "ordering"
+      ],
+      "groupFields": [
+        {
+          "field": "category",
+          "distinct": 12
+        },
+        {
+          "field": "nconst",
+          "distinct": 3873199
+        },
+        {
+          "field": "titleid",
+          "distinct": 5710740
+        }
+      ],
+      "filters": [
+        {
+          "field": "category",
+          "op": "=",
+          "value": "actor",
+          "selectivity": 0.2328751487957272,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "category",
+          "op": "=",
+          "value": "actress",
+          "selectivity": 0.17343589964455602,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "category",
+          "op": "=",
+          "value": "archive_footage",
+          "selectivity": 0.005732238266918548,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "category",
+          "op": "=",
+          "value": "archive_sound",
+          "selectivity": 5.868540742138621e-05,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "category",
+          "op": "=",
+          "value": "cinematographer",
+          "selectivity": 0.03566448100510623,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "category",
+          "op": "=",
+          "value": "composer",
+          "selectivity": 0.03599766178925725,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "category",
+          "op": "=",
+          "value": "director",
+          "selectivity": 0.11461268288641464,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "category",
+          "op": "=",
+          "value": "editor",
+          "selectivity": 0.032844622520774414,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "category",
+          "op": "=",
+          "value": "producer",
+          "selectivity": 0.06027980391293036,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "category",
+          "op": "=",
+          "value": "production_designer",
+          "selectivity": 0.007837734793684902,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "category",
+          "op": "=",
+          "value": "self",
+          "selectivity": 0.16869169678745888,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "category",
+          "op": "=",
+          "value": "writer",
+          "selectivity": 0.13196934418975015,
+          "queries": 0,
+          "origin": "dataset.json"
+        }
+      ],
+      "maxOccurrences": 1
+    },
+    {
+      "name": "title_ratings",
+      "file": "title.ratings.csv",
+      "header": null,
+      "rows": null,
+      "columns": [
+        {
+          "name": "titleid",
+          "type": "text",
+          "nullable": false,
+          "sqlType": "TEXT"
+        },
+        {
+          "name": "averagerating",
+          "type": "decimal",
+          "nullable": true,
+          "sqlType": "REAL"
+        },
+        {
+          "name": "numvotes",
+          "type": "int",
+          "nullable": true,
+          "sqlType": "INTEGER"
+        }
+      ],
+      "primaryKey": [
+        "titleid"
+      ],
+      "groupFields": [
+        {
+          "field": "averagerating",
+          "distinct": 10
+        }
+      ],
+      "filters": [
+        {
+          "field": "averagerating",
+          "op": "<=",
+          "value": 6.1,
+          "selectivity": 0.25,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "averagerating",
+          "op": "<=",
+          "value": 7.1,
+          "selectivity": 0.5,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "averagerating",
+          "op": "<=",
+          "value": 7.9,
+          "selectivity": 0.75,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "numvotes",
+          "op": "<=",
+          "value": 9,
+          "selectivity": 0.25,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "numvotes",
+          "op": "<=",
+          "value": 20,
+          "selectivity": 0.5,
+          "queries": 0,
+          "origin": "dataset.json"
+        },
+        {
+          "field": "numvotes",
+          "op": "<=",
+          "value": 76,
+          "selectivity": 0.75,
+          "queries": 0,
+          "origin": "dataset.json"
+        }
+      ],
+      "maxOccurrences": 1
+    }
+  ],
+  "joins": [
+    {
+      "left": "title_akas.titleid",
+      "right": "title_principals.titleid",
+      "queries": 0,
+      "origin": "dataset.json"
+    },
+    {
+      "left": "title_akas.titleid",
+      "right": "title_ratings.titleid",
+      "queries": 0,
+      "origin": "dataset.json"
+    },
+    {
+      "left": "title_principals.titleid",
+      "right": "title_ratings.titleid",
+      "queries": 0,
+      "origin": "dataset.json"
+    },
+    {
+      "left": "title_akas.titleid",
+      "right": "title_basics.titleid",
+      "queries": 0,
+      "origin": "foreign key"
+    },
+    {
+      "left": "title_principals.titleid",
+      "right": "title_basics.titleid",
+      "queries": 0,
+      "origin": "foreign key"
+    },
+    {
+      "left": "title_principals.nconst",
+      "right": "name_basics.nconst",
+      "queries": 0,
+      "origin": "foreign key"
+    },
+    {
+      "left": "title_ratings.titleid",
+      "right": "title_basics.titleid",
+      "queries": 0,
+      "origin": "foreign key"
+    }
+  ]
+}
