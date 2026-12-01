@@ -9,7 +9,7 @@ with its run time, row count and RDD lineage there.
 
 Usage:
     python datafarm/execution/spark/run_spark_jobs.py output-training-data/<EXPERIMENT_ID>/generated_jobs \\
-        --data /path/to/data/ [--master local[*]] [--plans]
+        --data /path/to/data/ [--master local[*]] [--no-plans]
 
 spark-submit is taken from $SPARK_HOME/bin, or from the PATH (e.g. `pip install pyspark==3.5.3`).
 The jobs are built for Spark 3.5 and Scala 2.12, so use a Spark 3.5 build for Scala 2.12.
@@ -129,9 +129,9 @@ def main(argv=None):
     ap.add_argument("--data", required=True, help="folder (or URL) with the input files, e.g. the TPC-H .tbl files")
     ap.add_argument("--output", help="results CSV (default: <experiment>/runs/spark/results.csv)")
     ap.add_argument("--master", default="local[*]", help="Spark master (default: %(default)s)")
-    ap.add_argument("--plans", metavar="DIR", nargs="?", const="",
-                    help="let each job write JobXvY.json with its RDD lineage to DIR "
-                         "(default: <experiment>/runs/spark/plans/)")
+    ap.add_argument("--plans", metavar="DIR", help="folder where each job writes JobXvY.json with its RDD lineage "
+                                                   "(default: <experiment>/runs/spark/plans/)")
+    ap.add_argument("--no-plans", action="store_true", help="do not save the jobs' lineages")
     ap.add_argument("--jobs", nargs="+", metavar="JobXvY", help="run only these jobs")
     ap.add_argument("--jar", help="use this jar instead of building the jobs with sbt package")
     ap.add_argument("--no-build", action="store_true", help="use the jar already in target/ instead of building")
@@ -153,8 +153,7 @@ def main(argv=None):
     if not names:
         raise SystemExit(f"No JobXvY.scala files in {args.folder}")
 
-    if args.plans == "":
-        args.plans = run_path(args.folder, "spark", "plans")
+    args.plans = None if args.no_plans else (args.plans or run_path(args.folder, "spark", "plans"))
     args.output = args.output or run_path(args.folder, "spark", "results.csv")
 
     jar = args.jar or (find_jar(args.folder) if args.no_build else build(args.folder, args.sbt))

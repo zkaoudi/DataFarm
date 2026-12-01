@@ -229,6 +229,19 @@ jobs:
             wayang-spark="$RUNNER_TEMP/example_wayang_spark.csv" \
             sql-duckdb=output-training-data/sql_example/runs/duckdb/results.csv \
             sql-postgres=output-training-data/sql_example/runs/postgres/results.csv
+      - name: Every run saved a plan per job
+        if: matrix.python == '3.13'
+        run: |
+          exec > >(tee -a "$RUNNER_TEMP/ci.log") 2>&1
+          jobs=$(ls output-training-data/sql_example/generated_jobs/Job*v*.sql | wc -l)
+          for dir in sql_example/runs/duckdb/plans sql_example/runs/postgres/plans flink_example/runs/flink/plans \
+                     wayang_example/runs/wayang-java/plans wayang_example/runs/wayang-spark/plans; do
+            n=$(ls output-training-data/$dir/Job*v*.json 2>/dev/null | grep -vc -- '-logical.json' || true)
+            echo "$dir: $n plans for $jobs jobs"
+            test "$n" -eq "$jobs"
+          done
+          head -c 600 output-training-data/wayang_example/runs/wayang-java-spark/plans/Job0v0.json 2>/dev/null || \
+            head -c 600 output-training-data/wayang_example/runs/wayang-spark/plans/Job0v0.json
       - name: Report the end of the log
         if: failure()
         run: |

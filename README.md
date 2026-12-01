@@ -97,7 +97,8 @@ python datafarm/execution/sql/run_sql_jobs.py output-training-data/sql_example/g
 ```
 
 `output-training-data/sql_example/runs/duckdb/results.csv` now has one row per query: its status, number of result
-rows and run time in milliseconds. Together
+rows and run time in milliseconds, and `runs/duckdb/plans/` the plan DuckDB executed for each query, with the actual
+row counts of its operators. Together
 with the queries and their description (see [What you get](#what-you-get)), that is a small training set. From
 here:
 
@@ -106,8 +107,6 @@ here:
   [your own](#your-own-dataset). Generating jobs needs no data, since each dataset's catalog ships with the
   repository; running them does.
 - **Another system:** PostgreSQL (`--engine postgres`), or Flink, Spark or Wayang jobs (see [Platforms](#platforms)).
-- **Query plans for your model:** the same command with `--plans` saves each query's estimated plan
-  (`EXPLAIN (FORMAT JSON)`) instead of running it, for SQL, in `runs/duckdb/plans/`.
 
 ## What you get
 
@@ -136,11 +135,20 @@ Each run of `RunGenerator.py` writes an experiment folder, `output-training-data
 - **`schema.sql`** (SQL only): the tables the queries run on.
 
 When you run the jobs (see [Labeling jobs with run times](#labeling-jobs-with-run-times)), the runners write their
-results next to them, in `runs/<system>/` of the same experiment folder: `results.csv` with the status, number of
-result rows and run time of every job, and `plans/` with the jobs' plans where the runner saves them. Each system has
-its own folder (`duckdb`, `postgres`, `flink`, `spark`, and `wayang-java`, `wayang-spark` or `wayang-java-spark` after
-the platforms Wayang may use), so the run times of the same jobs on several
-systems sit side by side. `--output` writes the CSV elsewhere.
+results next to them, in `runs/<system>/` of the same experiment folder. Each system has its own folder (`duckdb`,
+`postgres`, `flink`, `spark`, and `wayang-java`, `wayang-spark` or `wayang-java-spark` after the platforms Wayang may
+use), so the run times of the same jobs on several systems sit side by side:
+
+- **`results.csv`:** the status, number of result rows and run time of every job. The run time measures computing
+  the result, not sending it anywhere: on every platform, the result rows stay where they are computed (Spark counts
+  them, Flink's sink discards them, the databases do not send them to the client), except on Wayang, which collects
+  them in its driver. Saving the plans adds nothing to it.
+- **`plans/`:** the plan each job ran, as `JobXvY.json`: for `duckdb` and `postgres`, the database's plan with the
+  actual row counts and times of its operators (`EXPLAIN (ANALYZE, FORMAT JSON)`); for `flink`, Flink's execution plan
+  (the format of the input workloads); for `spark`, the RDD lineage; for Wayang, the execution plan its optimizer
+  chose, which operator runs on which platform (and the Wayang plan in `JobXvY-logical.json`).
+
+`--output` writes the CSV elsewhere, `--plans DIR` the plans, and `--no-plans` skips them.
 
 The run times come from running the jobs (see [Labeling jobs with run times](#labeling-jobs-with-run-times)).
 
@@ -306,10 +314,13 @@ DuckDB and PostgreSQL.
 The original DataFarm target. Each job becomes an sbt project `JobXvY/` (`build.sbt`, `project/plugins.sbt` with
 sbt-assembly, `src/main/scala/JobXvY.scala`) using the Flink DataSet API.
 
-- **Versions:** Flink 1.10 with Scala 2.11. Flink 1.10 runs on Java 8 or 11, not on Java 17 or later.
+- **Versions:** Flink 1.10 with Scala 2.11. Flink 1.10 runs on Java 8 or 11 only (on Java 17 the jobs hang or time
+  out; with SDKMAN, `sdk use java 11.0.25-tem` switches a terminal to Java 11). Flink 1.10 is no longer maintained,
+  and a future version of DataFarm should move the Flink jobs to a current Flink release.
 - **Running all jobs locally:** `datafarm/execution/flink/run_flink_jobs.py` compiles all job projects of a folder
   at once, runs each job in its own JVM with Flink's local environment and writes a CSV with, per job, the status,
-  the number of output rows, Flink's net run time, the wall-clock time and the error:
+  the number of output rows, Flink's net run time, the wall-clock time and the error. The jobs also save Flink's
+  execution plans:
 
   ```bash
   python datafarm/execution/flink/run_flink_jobs.py output-training-data/<experiment>/generated_jobs \
@@ -336,11 +347,12 @@ plan and returns its final `DataQuanta` without executing it; `main` runs it.
 - **Running all jobs:** `datafarm/execution/wayang/run_wayang_jobs.py` compiles the jobs with sbt, then runs each
   one in its own JVM and writes a CSV with, per job, the status (`ok`, `error` or `timeout`), the number of output
   rows, the run time the job measures (building, optimizing and executing the Wayang plan, without JVM start-up),
-  the wall-clock time, and the error:
+  the wall-clock time, and the error. Before the timed run, each job saves the plan Wayang's optimizer chooses, in
+  the JSON of Wayang's `explain()` (built on a separate plan builder, so it adds nothing to the run time):
 
   ```bash
   python datafarm/execution/wayang/run_wayang_jobs.py output-training-data/<experiment>/generated_jobs \
-    --data /path/to/data/ [--platforms java|spark|java,spark] [--timeout 600]
+    --data /path/to/data/ [--platforms java|spark|java,spark] [--timeout 600] [--no-plans]
   ```
 
   It needs Java 17 or later and sbt. `--platforms` lists the platforms Wayang may choose from (default `java`);
@@ -354,7 +366,8 @@ plan and returns its final `DataQuanta` without executing it; `main` runs it.
   ```
 
   The first argument is the platforms Wayang may use: `java`, `spark` or `java,spark`. The data path can be a local
-  folder or a URL. A job collects the output of its plan and prints the row count and run time.
+  folder or a URL. A job collects the output of its plan and prints the row count and run time. A third argument,
+  a folder, makes it save its plan there first.
 
 ### Spark
 
@@ -366,11 +379,11 @@ filters or join order.
 - **Running all jobs:** `datafarm/execution/spark/run_spark_jobs.py` builds the jobs with `sbt package`, submits
   each one with `spark-submit` and writes a CSV with, per job, the status (`ok`, `error` or `timeout`), the number of
   output rows, the net run time the job measures (its `count()`, without start-up), the wall-clock time of the
-  submit, and the error:
+  submit, and the error. The jobs also save their RDD lineage:
 
   ```bash
   python datafarm/execution/spark/run_spark_jobs.py output-training-data/<experiment>/generated_jobs \
-    --data /path/to/data/ [--master local[*]] [--plans] [--timeout 600]
+    --data /path/to/data/ [--master local[*]] [--timeout 600] [--no-plans]
   ```
 
   It uses `$SPARK_HOME/bin/spark-submit`, or `spark-submit` from the `PATH`; `pip install pyspark==3.5.3` provides
@@ -454,7 +467,7 @@ python datafarm/execution/sql/load_sql_data.py --engine postgres --dataset tpch 
     --schema output-training-data/<experiment>/generated_jobs/schema.sql --connection "host=… dbname=… user=…"
 # run all jobs of a folder
 python datafarm/execution/sql/run_sql_jobs.py output-training-data/<experiment>/generated_jobs --engine postgres \
-    --connection "…" [--timeout 600] [--plans]
+    --connection "…" [--timeout 600] [--no-plans] [--estimated-plans]
 ```
 
 - **Loading:** `--dataset` is a dataset folder (e.g. `tpch`, `job`). The loader parses the files as the generated
@@ -462,11 +475,15 @@ python datafarm/execution/sql/run_sql_jobs.py output-training-data/<experiment>/
   same data; the databases' own CSV readers handle some files differently (for example JOB's backslash escapes). It
   loads with `COPY` in PostgreSQL, and in batches in DuckDB. `--truncate` deletes existing rows first
   and `--tables` loads only some tables.
-- **Running:** the runner writes a CSV with, per job, the status (`ok`, `error` or `timeout`), the number of rows of
-  the result, the run time (executing the query and fetching its result), and the error. `--jobs` runs only some
-  jobs. With `--plans`, it saves each job's estimated plan (`EXPLAIN (FORMAT JSON)`) as `JobXvY.json` in
-  `runs/<duckdb|postgres>/plans/` instead of running it, with the CSV in `plans.csv`; `--plans DIR` saves them
-  elsewhere.
+- **Running:** the runner executes each query completely without sending its result rows to the client, and writes
+  a CSV with, per job, the status (`ok`, `error` or `timeout`), the number of rows of the result, the run time, and
+  the error. In PostgreSQL, a server-side cursor runs the query to its end, timed by the client; in DuckDB,
+  `EXPLAIN ANALYZE` reports the execution time. It saves each job's plan with the actual row counts and times of its
+  operators (`EXPLAIN (ANALYZE, FORMAT JSON)`) as `JobXvY.json` in `runs/<duckdb|postgres>/plans/`. In PostgreSQL,
+  `EXPLAIN ANALYZE` measures every row and can double or triple the run time, so the plan comes from a second,
+  untimed execution; in DuckDB, which measures batches of rows, its overhead is within the variation between runs,
+  and one execution gives both. `--jobs` runs only some jobs. `--estimated-plans` only saves the estimated plans
+  (`EXPLAIN (FORMAT JSON)`), without running the queries, in `estimated_plans/`.
 
 ---
 

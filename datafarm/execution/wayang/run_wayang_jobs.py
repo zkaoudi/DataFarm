@@ -1,15 +1,17 @@
 """
 Run generated Wayang jobs and record row counts, run times and errors.
 
-Compiles the jobs of a generated_jobs folder (TARGET_PLATFORM "Wayang") with sbt, which also downloads
-Apache Wayang, and exports their classpath. Then it starts each JobXvY in its own JVM with
-`java -cp <classpath> datafarm.generated.wayang.JobXvY <platforms> <data>` and records, per job, the
-number of output rows, the run time the job measures itself (building, optimizing and executing the
+Compiles the jobs of a generated_jobs folder (--platform wayang) with sbt, which also downloads Apache
+Wayang, and exports their classpath. Then it starts each JobXvY in its own JVM with
+`java -cp <classpath> datafarm.generated.wayang.JobXvY <platforms> <data> [<plans>]` and records, per job,
+the number of output rows, the run time the job measures itself (building, optimizing and executing the
 Wayang plan, without JVM start-up), the wall-clock time of the whole JVM, and the error if it failed.
+Each job first saves the plan Wayang's optimizer chooses (Wayang's explain(), outside the timed run).
+By default the results go to <experiment>/runs/wayang-<platforms>/: results.csv and plans/.
 
 Usage:
-    python datafarm/execution/wayang/run_wayang_jobs.py output-training-data/<EXPERIMENT_ID>/generated_jobs \\
-        --data /path/to/data/ [--platforms java|spark|java,spark]
+    python datafarm/execution/wayang/run_wayang_jobs.py output-training-data/<experiment>/generated_jobs \\
+        --data /path/to/data/ [--platforms java|spark|java,spark] [--no-plans]
 
 Needs Java 17 or later (Apache Wayang 1.1) and sbt. --platforms lists the platforms Wayang may choose
 from; with several, Wayang's optimizer picks one per operator.
@@ -95,19 +97,30 @@ def default_java():
     return os.path.join(home, "bin", "java") if home else "java"
 
 
+# a Java exception line, e.g. 'java.io.IOException: ...' or 'Caused by: java.lang.NullPointerException'
+EXCEPTION = re.compile(r'^(?:Exception in thread "[^"]*" )?(?:Caused by: )?[\w$]+(?:\.[\w$]+)+(?:Exception|Error)\b')
+
+
 def error_line(stderr):
-    """The most informative line of a failed job's stderr: the last exception, else its last line."""
+    """The most informative line of a job's stderr: the first exception, which is the root of the ones that
+    follow it, else the last line that mentions an error, else the last line."""
     lines = [l.strip() for l in stderr.splitlines() if l.strip()]
+    for l in lines:
+        if EXCEPTION.match(l):
+            return l[:300]
     for l in reversed(lines):
-        if re.search(r"(Exception|Error)\b[:\s]", l) and not l.startswith("at "):
+        if re.search(r"(Exception|Error|ERROR)\b", l) and not l.startswith("at "):
             return l[:300]
     return lines[-1][:300] if lines else ""
 
 
-def run(classpath, names, data, platforms="java", java="java", jvm_options=(), timeout=None, log=print):
+def run(classpath, names, data, platforms="java", java="java", jvm_options=(), timeout=None, plans_dir=None,
+        log=print):
     results = []
     for name in names:
         cmd = [java, *JAVA17_FLAGS, *jvm_options, "-cp", classpath, f"{PACKAGE}.{name}", platforms, data]
+        if plans_dir:
+            cmd.append(os.path.abspath(plans_dir))
         start = time.time()
         try:
             p = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, universal_newlines=True,
@@ -117,6 +130,9 @@ def run(classpath, names, data, platforms="java", java="java", jvm_options=(), t
             if p.returncode == 0 and m:
                 r = {"job": name, "platforms": platforms, "status": "ok", "rows": int(m.group(1)),
                      "ms": int(m.group(2)), "wall_ms": wall_ms, "error": ""}
+                if plans_dir and not os.path.isfile(os.path.join(plans_dir, f"{name}.json")):
+                    # Wayang's explain() only prints its errors; the timed run still counts
+                    r["error"] = "no plan: " + (error_line(p.stderr) or "Wayang wrote no plan")
             else:
                 err = error_line(p.stderr) or error_line(p.stdout) or \
                     f"exit code {p.returncode}, no result line in the output"
@@ -138,6 +154,10 @@ def main(argv=None):
                     help="platforms Wayang may use: java, spark or java,spark (default: %(default)s)")
     ap.add_argument("--output", help="results CSV (default: <experiment>/runs/wayang-<platforms>/results.csv, "
                                      "e.g. runs/wayang-java-spark/)")
+    ap.add_argument("--plans", metavar="DIR", help="folder for the plans Wayang's optimizer chooses (JobXvY.json) "
+                                                   "and the Wayang plans (JobXvY-logical.json) "
+                                                   "(default: <experiment>/runs/wayang-<platforms>/plans/)")
+    ap.add_argument("--no-plans", action="store_true", help="do not save the plans")
     ap.add_argument("--jobs", nargs="+", metavar="JobXvY", help="run only these jobs")
     ap.add_argument("--no-build", action="store_true",
                     help="use the classpath saved by the last build instead of compiling")
@@ -165,9 +185,10 @@ def main(argv=None):
     # one folder per set of platforms, e.g. runs/wayang-java/, runs/wayang-java-spark/
     system = "wayang-" + "-".join(sorted(set(platforms.split(","))))
     args.output = args.output or run_path(args.folder, system, "results.csv")
+    plans_dir = None if args.no_plans else (args.plans or run_path(args.folder, system, "plans"))
     classpath = saved_classpath(args.folder) if args.no_build else build(args.folder, args.sbt)
     data = args.data if ":/" in args.data else os.path.abspath(args.data)
-    results = run(classpath, names, data, platforms, args.java, args.jvm_option, args.timeout or None)
+    results = run(classpath, names, data, platforms, args.java, args.jvm_option, args.timeout or None, plans_dir)
     write_results(args.output, results)
     errors = sum(r["status"] != "ok" for r in results)
     print(f"{len(results)} jobs, {errors} failed -> {args.output}")

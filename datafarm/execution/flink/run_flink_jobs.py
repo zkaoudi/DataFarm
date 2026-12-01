@@ -24,6 +24,7 @@ import os
 import re
 import shutil
 import subprocess
+import tempfile
 import time
 
 FIELDS = ["job", "status", "rows", "ms", "wall_ms", "error"]
@@ -164,6 +165,8 @@ def main(argv=None):
     ap.add_argument("--output", help="results CSV (default: <experiment>/runs/flink/results.csv)")
     ap.add_argument("--plans", metavar="DIR", help="folder for the execution plans the jobs save "
                                                    "(default: <experiment>/runs/flink/plans/)")
+    ap.add_argument("--no-plans", action="store_true",
+                    help="do not keep the execution plans (the jobs write them to a temporary folder)")
     ap.add_argument("--jobs", nargs="+", metavar="JobXvY", help="run only these jobs")
     ap.add_argument("--parallelism", type=int, default=2, help="parallelism of the local environment (default: %(default)s)")
     ap.add_argument("--heap", default="1g", help="task manager heap of the local environment (default: %(default)s)")
@@ -192,11 +195,17 @@ def main(argv=None):
     if not args.data:
         ap.error("--data is required")
     data = os.path.join(os.path.abspath(args.data), "")  # the jobs append the file names
-    plan_dir = os.path.abspath(args.plans or run_path(args.folder, "flink", "plans"))
+    # the jobs always write their plan; without plans, into a temporary folder deleted afterwards
+    plan_dir = tempfile.mkdtemp(prefix="flink-plans-") if args.no_plans else \
+        os.path.abspath(args.plans or run_path(args.folder, "flink", "plans"))
     args.output = args.output or run_path(args.folder, "flink", "results.csv")
     os.makedirs(plan_dir, exist_ok=True)
-    results = run(classpath, names, data, plan_dir, args.parallelism, args.heap, args.java, args.jvm_option,
-                  args.timeout or None)
+    try:
+        results = run(classpath, names, data, plan_dir, args.parallelism, args.heap, args.java, args.jvm_option,
+                      args.timeout or None)
+    finally:
+        if args.no_plans:
+            shutil.rmtree(plan_dir, ignore_errors=True)
     write_results(args.output, results)
     errors = sum(r["status"] != "ok" for r in results)
     print(f"{len(results)} jobs, {errors} failed -> {args.output}")

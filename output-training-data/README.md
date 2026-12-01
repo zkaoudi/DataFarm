@@ -15,7 +15,9 @@
                                        (duckdb, postgres, flink, spark, and wayang-java, wayang-spark or
                                        wayang-java-spark after the platforms Wayang may use):
     results.csv                        status, number of result rows and run time of every job
-    plans/                             the jobs' plans, where the runner saves them
+    plans/                             the plan each job ran (JobXvY.json): the database's plan with actual row
+                                       counts, Flink's execution plan, Spark's RDD lineage, or the execution plan
+                                       Wayang's optimizer chose
 
   created by the label forecaster (RunLabelForecaster.py, Flink on TPC-H) only:
   generated_jobs_exec_plans/<data>/    execution plans and run times of the jobs it ran

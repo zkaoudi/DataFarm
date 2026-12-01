@@ -12,6 +12,7 @@ The connection can also come from the environment variable DATAFARM_DUCKDB or DA
 import json
 import os
 import threading
+import time
 
 ENGINES = ("duckdb", "postgres")
 ENV = {"duckdb": "DATAFARM_DUCKDB", "postgres": "DATAFARM_POSTGRES"}
@@ -124,22 +125,62 @@ def is_timeout(engine, error):
             "statement timeout" in text or "canceling statement" in text)
 
 
-class PlanMode:
-    """Estimated plans instead of execution: EXPLAIN (FORMAT JSON), saved as JobXvY.json."""
+def estimated_plan(cur, sql):
+    """The database's estimated plan of a query, without running it: EXPLAIN (FORMAT JSON), as a JSON string."""
+    cur.execute("EXPLAIN (FORMAT JSON) " + sql)
+    rows = cur.fetchall()
+    # DuckDB returns (explain_key, plan) rows, PostgreSQL one row with the plan
+    value = rows[-1][-1]
+    return value if isinstance(value, str) else json.dumps(value, indent=1)
 
-    def __init__(self, engine, conn):
-        self.engine, self.conn = engine, conn
-        self.extension = "json"
 
-    def __enter__(self):
-        return self
+def prepare_timing(engine, cur):
+    """Session settings for timed runs: in PostgreSQL, plan cursors like plain queries (by default the planner
+    optimizes a cursor for its first 10% of rows, which can change the plan)."""
+    if engine == "postgres":
+        cur.execute("SET cursor_tuple_fraction = 1.0")
 
-    def __exit__(self, *exc):
-        pass
 
-    def plan(self, cur, sql):
-        cur.execute("EXPLAIN (FORMAT JSON) " + sql)
-        rows = cur.fetchall()
-        # DuckDB returns (explain_key, plan) rows, PostgreSQL one row with the plan
-        value = rows[-1][-1]
-        return value if isinstance(value, str) else json.dumps(value, indent=1)
+def timed_run(engine, conn, cur, sql):
+    """Runs a query completely without sending its rows to the client and returns (rows, ms).
+
+    PostgreSQL: through a server-side cursor that is moved to its end, timed by the client (planning and
+    execution). This adds no measurement overhead, unlike EXPLAIN ANALYZE, whose per-row timing can double or
+    triple the run time. DuckDB: EXPLAIN ANALYZE, whose profiling of batches of rows costs less than the variation
+    between runs (fetching the rows instead would convert them all to Python); its reported time
+    is execution without planning."""
+    if engine == "postgres":
+        start = time.perf_counter()
+        with conn.transaction():
+            cur.execute("DECLARE datafarm_job NO SCROLL CURSOR FOR " + sql)
+            cur.execute("MOVE FORWARD ALL IN datafarm_job")
+            rows = cur.rowcount
+            cur.execute("CLOSE datafarm_job")
+        return rows, round((time.perf_counter() - start) * 1000, 3)
+    _, rows, ms = analyze(engine, cur, sql)
+    return rows, ms
+
+
+def analyze(engine, cur, sql):
+    """Runs a query with EXPLAIN (ANALYZE, FORMAT JSON): the database executes it completely but sends no result
+    rows to the client. Returns (plan, rows, ms): the plan with the actual row counts and times of its
+    operators (a JSON string), the number of rows of the result, and the execution time the database reports
+    in milliseconds (without planning)."""
+    cur.execute("EXPLAIN (ANALYZE, FORMAT JSON) " + sql)
+    value = cur.fetchall()[-1][-1]
+    doc = json.loads(value) if isinstance(value, str) else value
+    if engine == "postgres":
+        top = doc[0]
+        root = top["Plan"]
+        rows = int(round(root.get("Actual Rows", 0) * root.get("Actual Loops", 1)))
+        return json.dumps(doc, indent=1), rows, round(top["Execution Time"], 3)
+    # DuckDB: the result is the operator below RESULT_COLLECTOR and EXPLAIN_ANALYZE
+    node = doc["operator"][0] if isinstance(doc.get("operator"), list) else doc
+    while node.get("name") in ("RESULT_COLLECTOR", "EXPLAIN_ANALYZE") and node.get("children"):
+        node = node["children"][0]
+    rows = node.get("intermediate_rows", node.get("operator_cardinality", 0))
+    query = doc.get("query", {})
+    total = query.get("total_time", doc.get("latency", 0.0))
+    planning = sum(doc.get(k, {}).get("total_time", 0.0) for k in ("planner", "physical_planner"))
+    planning += sum(v for v in doc.get("optimizer", {}).values() if isinstance(v, (int, float)))
+    return json.dumps(doc, indent=1), int(rows), round(max(total - planning, 0.0) * 1000, 3)

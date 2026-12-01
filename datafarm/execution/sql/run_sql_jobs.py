@@ -1,19 +1,23 @@
 """
-Run generated SQL jobs on DuckDB or PostgreSQL and record row counts, run times and errors.
+Run generated SQL jobs on DuckDB or PostgreSQL and record their row counts, run times and plans.
 
-Runs every JobXvY.sql (--platform sql) of a generated_jobs folder and writes a CSV with, per job, the status
-(ok, error or timeout), the number of rows of its result, the run time (executing the query and fetching its
-result), and the error if it failed. By default the CSV is <experiment>/runs/<duckdb|postgres>/results.csv,
-next to the generated_jobs folder.
+Runs every JobXvY.sql (--platform sql) of a generated_jobs folder completely, but without sending its result
+rows to the client, so the run time measures the database and not the transfer of the result:
+  - PostgreSQL: through a server-side cursor moved to its end, timed by the client (planning and execution);
+  - DuckDB: with EXPLAIN ANALYZE, which reports the execution time (without planning); its profiling costs
+    less than the variation between runs.
+It writes a CSV with, per job, the status (ok, error or timeout), the number of rows of its result, that run
+time in milliseconds, and the error if it failed. It also saves each job's plan with the actual row counts
+and times of its operators (EXPLAIN (ANALYZE, FORMAT JSON)) as JobXvY.json. In PostgreSQL, whose
+EXPLAIN ANALYZE can double the run time, the plan comes from a second, untimed execution. By default both go
+next to the generated_jobs folder, to <experiment>/runs/<duckdb|postgres>/: results.csv and plans/.
 
-With --plans it saves each job's estimated plan (EXPLAIN (FORMAT JSON)) as JobXvY.json instead of running it,
-by default in <experiment>/runs/<duckdb|postgres>/plans/, with the CSV in plans.csv next to it.
+With --estimated-plans it saves only the estimated plans (EXPLAIN (FORMAT JSON)), without running the jobs,
+with the CSV in estimated_plans.csv.
 
 Usage:
-    python datafarm/execution/sql/run_sql_jobs.py output-training-data/<EXPERIMENT_ID>/generated_jobs \\
-        --engine duckdb|postgres [--connection ...] [--plans] [--timeout 600]
-
-Load the data first with load_sql_data.py. See engines.py for the connection of each engine.
+    python datafarm/execution/sql/run_sql_jobs.py output-training-data/<experiment>/generated_jobs \\
+        --engine duckdb|postgres [--connection ...] [--timeout 600] [--no-plans | --plans DIR] [--estimated-plans]
 """
 import argparse
 import csv
@@ -49,50 +53,53 @@ def job_files(folder):
     return sorted(files, key=lambda f: [int(x) for x in re.findall(r"\d+", os.path.basename(f))])
 
 
-def count_rows(cur, batch=10000):
-    n = 0
-    while True:
-        rows = cur.fetchmany(batch)
-        if not rows:
-            return n
-        n += len(rows)
+def error_text(e):
+    return str(e).strip().splitlines()[0][:300] if str(e).strip() else type(e).__name__
 
 
-def run(engine, conn, files, plans_dir=None, timeout=0, log=print):
+def run(engine, conn, files, plans_dir=None, estimated=False, timeout=0, log=print):
+    """Runs the jobs and times them (or, if `estimated`, only plans them), and saves their plans to `plans_dir`,
+    if given."""
     results = []
     cur = engines.cursor(engine, conn)
     timer = engines.Timeout(engine, conn, timeout)
-    plan_mode = engines.PlanMode(engine, conn) if plans_dir else None
+    engines.prepare_timing(engine, cur)
     if plans_dir:
         os.makedirs(plans_dir, exist_ok=True)
-        plan_mode.__enter__()
-    try:
-        for f in files:
-            name = os.path.splitext(os.path.basename(f))[0]
-            sql = open(f, encoding="utf-8").read().strip().rstrip(";")
-            r = {"job": name, "engine": engine, "status": "ok", "rows": "", "ms": "", "error": ""}
-            start = time.time()
-            try:
-                with timer:
-                    if plan_mode:
-                        plan = plan_mode.plan(cur, sql)
-                        with open(os.path.join(plans_dir, f"{name}.{plan_mode.extension}"), "w", encoding="utf-8") as out:
-                            out.write(plan)
-                        r["status"] = "plan"
-                    else:
-                        cur.execute(sql)
-                        r["rows"] = count_rows(cur)
-                r["ms"] = round((time.time() - start) * 1000)
-            except Exception as e:  # keep going: one failing job should not stop the run
-                r["status"] = "timeout" if timeout and engines.is_timeout(engine, e) else "error"
-                r["error"] = str(e).strip().splitlines()[0][:300] if str(e).strip() else type(e).__name__
-                if engine == "postgres":
+    for f in files:
+        name = os.path.splitext(os.path.basename(f))[0]
+        sql = open(f, encoding="utf-8").read().strip().rstrip(";")
+        r = {"job": name, "engine": engine, "status": "ok", "rows": "", "ms": "", "error": ""}
+        start = time.time()
+        plan = None
+        try:
+            with timer:
+                if estimated:
+                    plan = engines.estimated_plan(cur, sql)
+                    r["status"] = "plan"
+                    r["ms"] = round((time.time() - start) * 1000)
+                elif engine == "postgres":
+                    r["rows"], r["ms"] = engines.timed_run(engine, conn, cur, sql)
+                else:
+                    plan, r["rows"], r["ms"] = engines.analyze(engine, cur, sql)
+        except Exception as e:  # keep going: one failing job should not stop the run
+            r["status"] = "timeout" if timeout and engines.is_timeout(engine, e) else "error"
+            r["error"] = error_text(e)
+            if engine == "postgres":
+                conn.rollback()
+        if plans_dir and r["status"] in ("ok", "plan"):
+            if plan is None:  # PostgreSQL: the plan from a second, untimed execution
+                try:
+                    with timer:
+                        plan = engines.analyze(engine, cur, sql)[0]
+                except Exception as e:  # the timed run counts; note why the plan is missing
+                    r["error"] = "no plan: " + error_text(e)
                     conn.rollback()
-            results.append(r)
-            log(f"| {name}: {r['status']} {r['rows']} {r['ms']} {r['error']}")
-    finally:
-        if plan_mode:
-            plan_mode.__exit__(None, None, None)
+            if plan is not None:
+                with open(os.path.join(plans_dir, f"{name}.json"), "w", encoding="utf-8") as out:
+                    out.write(plan)
+        results.append(r)
+        log(f"| {name}: {r['status']} {r['rows']} {r['ms']} {r['error']}")
     return results
 
 
@@ -100,10 +107,13 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("folder", help="folder with the generated JobXvY.sql files")
     engines.add_arguments(ap)
-    ap.add_argument("--output", help="results CSV (default: <experiment>/runs/<engine>/results.csv, or plans.csv with --plans)")
-    ap.add_argument("--plans", "--showplan", metavar="DIR", dest="plans", nargs="?", const="",
-                    help="save the estimated plans instead of running the jobs, to DIR "
-                         "(default: <experiment>/runs/<engine>/plans/)")
+    ap.add_argument("--output", help="results CSV (default: <experiment>/runs/<engine>/results.csv, "
+                                     "or estimated_plans.csv with --estimated-plans)")
+    ap.add_argument("--plans", metavar="DIR", help="folder for the plans (default: <experiment>/runs/<engine>/plans/, "
+                                                   "or estimated_plans/ with --estimated-plans)")
+    ap.add_argument("--no-plans", action="store_true", help="do not save the plans")
+    ap.add_argument("--estimated-plans", action="store_true",
+                    help="only save the estimated plans (EXPLAIN (FORMAT JSON)), without running the jobs")
     ap.add_argument("--jobs", nargs="+", metavar="JobXvY", help="run only these jobs")
     ap.add_argument("--timeout", type=int, default=0, help="timeout per job in seconds (0 = none)")
     args = ap.parse_args(argv)
@@ -119,13 +129,12 @@ def main(argv=None):
         raise SystemExit(f"No JobXvY.sql files in {args.folder}")
 
     system = SYSTEMS[args.engine]
-    if args.plans == "":
-        args.plans = run_path(args.folder, system, "plans")
-    if not args.output:
-        args.output = run_path(args.folder, system, "plans.csv" if args.plans is not None else "results.csv")
+    prefix = "estimated_" if args.estimated_plans else ""
+    plans = None if args.no_plans else (args.plans or run_path(args.folder, system, prefix + "plans"))
+    args.output = args.output or run_path(args.folder, system, (prefix + "plans.csv") if prefix else "results.csv")
 
     conn = engines.connect(args.engine, engines.connection_string(args.engine, args.connection))
-    results = run(args.engine, conn, files, args.plans, args.timeout)
+    results = run(args.engine, conn, files, plans, args.estimated_plans, args.timeout)
     conn.close()
     write_results(args.output, results)
     errors = sum(r["status"] in ("error", "timeout") for r in results)
