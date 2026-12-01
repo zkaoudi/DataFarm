@@ -1,0 +1,261 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  generate:
+    name: Generate jobs (Python ${{ matrix.python }})
+    runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.8", "3.13"]
+    defaults:
+      run:
+        # keep each step's output, so a failure can be reported as an annotation (last step)
+        shell: bash -eo pipefail {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "11"
+          cache: sbt
+      - uses: sbt/setup-sbt@v1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install Python requirements
+        run: pip install -r requirements.txt duckdb
+      - name: The committed catalogs and JOB plans are what add_dataset and workload derive
+        run: |
+          exec > >(tee -a "$RUNNER_TEMP/ci.log") 2>&1
+          cp -r datasets/example "$RUNNER_TEMP/example"
+          python -m datafarm.dataset_setup.add_dataset "$RUNNER_TEMP/example" --data datasets/example/data
+          python .github/scripts/same_catalog.py datasets/example "$RUNNER_TEMP/example"
+          # from the schema and the data alone (no foreign keys, no seed queries), the joins are recovered
+          mkdir "$RUNNER_TEMP/example_bare"
+          sed 's/ REFERENCES [a-z_]* ([a-z_]*)//' datasets/example/schema.sql > "$RUNNER_TEMP/example_bare/schema.sql"
+          cp datasets/example/dataset.json "$RUNNER_TEMP/example_bare/"
+          python -m datafarm.dataset_setup.add_dataset "$RUNNER_TEMP/example_bare" --data datasets/example/data
+          python - "$RUNNER_TEMP/example_bare/catalog.json" <<'EOF'
+          import json, sys
+          c = json.load(open(sys.argv[1]))
+          joins = sorted(f"{j['left']} = {j['right']}" for j in c["joins"] if j["origin"] == "data")
+          print("joins recovered from the data:", ", ".join(joins))
+          assert joins == ["order_items.order_id = orders.id", "order_items.product_id = products.id",
+                           "orders.customer_id = customers.id", "reviews.customer_id = customers.id",
+                           "reviews.product_id = products.id"], joins
+          assert all(any(f["origin"] == "data" for f in t["filters"]) for t in c["tables"])
+          EOF
+          # TPC-H's statistics are measured on scale factor 1, which CI does not generate: compare the rest
+          cp -r datasets/tpch "$RUNNER_TEMP/tpch_ds"
+          python -m datafarm.dataset_setup.add_dataset "$RUNNER_TEMP/tpch_ds" --name tpch
+          python .github/scripts/same_catalog.py --structure datasets/tpch "$RUNNER_TEMP/tpch_ds"
+          # JOB: the catalog and the plans of input-workloads/job are derived from the 113 JOB queries
+          git clone -q --depth 1 https://github.com/gregrahn/join-order-benchmark "$RUNNER_TEMP/jb"
+          mkdir "$RUNNER_TEMP/jobq" && cp "$RUNNER_TEMP"/jb/[0-9]*.sql "$RUNNER_TEMP/jobq/"
+          cp -r datasets/job "$RUNNER_TEMP/job"
+          python -m datafarm.dataset_setup.add_dataset "$RUNNER_TEMP/job" --queries "$RUNNER_TEMP/jobq"
+          python .github/scripts/same_catalog.py datasets/job "$RUNNER_TEMP/job"
+          python -m datafarm.abstract_generation.sql_workload "$RUNNER_TEMP/jobq" --dataset datasets/job --out "$RUNNER_TEMP/job_plans"
+          python .github/scripts/same_plans.py input-workloads/job "$RUNNER_TEMP/job_plans"
+      - name: Generate jobs for every platform and dataset
+        run: |
+          exec > >(tee -a "$RUNNER_TEMP/ci.log") 2>&1
+          for combo in TPCH:Flink TPCH:Wayang TPCH:Spark TPCH:SQL \
+                       JOB:Flink JOB:Wayang JOB:Spark JOB:SQL \
+                       example:Flink example:Wayang example:Spark example:SQL \
+                       imdb-kaggle:Flink imdb-kaggle:Spark imdb-kaggle:SQL; do
+            dataset=${combo%%:*}; platform=${combo#*:}
+            echo "::group::$platform on $dataset"
+            python RunGenerator.py --dataset $dataset --platform $platform --plans 5 --jobs-per-plan 2
+            echo "::endgroup::"
+            python - "output-training-data/${platform}_${dataset}/generated_jobs/generated_jobs_info.json" <<'EOF'
+          import json, sys
+          jobs = json.load(open(sys.argv[1]))
+          assert len(jobs) == 10, f"expected 10 jobs, got {len(jobs)}"
+          print(f"{len(jobs)} jobs described in {sys.argv[1]}")
+          EOF
+          done
+      - name: Check the SQL jobs with DuckDB
+        run: |
+          exec > >(tee -a "$RUNNER_TEMP/ci.log") 2>&1
+          for dataset in TPCH JOB example imdb-kaggle; do
+            python .github/scripts/check_sql_jobs.py output-training-data/SQL_$dataset/generated_jobs
+          done
+          # show a few generated queries in the log
+          for f in output-training-data/SQL_JOB/generated_jobs/Job[0-4]v0.sql output-training-data/SQL_TPCH/generated_jobs/Job[0-4]v0.sql; do
+            echo "== $f"; cat "$f"
+          done
+          # the jobs compared across platforms below filter typed columns (decimal, date, timestamp)
+          python - <<'EOF'
+          import glob, re
+          found = set()
+          for dataset in ("TPCH", "example"):
+              sql = " ".join(open(f).read() for f in glob.glob(f"output-training-data/SQL_{dataset}/generated_jobs/Job*.sql"))
+              for kind, p in {"date": r"DATE '", "timestamp": r"TIMESTAMP '",
+                              "decimal": r"(price|quantity|acctbal|supplycost|totalprice) (<|>|BETWEEN)"}.items():
+                  if re.search(p, sql):
+                      found.add(f"{kind} ({dataset})")
+          print("jobs filter", ", ".join(sorted(found)) or "no typed column")
+          assert found, "no generated job filters a decimal, date or timestamp column"
+          EOF
+      - name: Compile the Spark jobs
+        if: matrix.python == '3.13'
+        run: |
+          exec > >(tee -a "$RUNNER_TEMP/ci.log") 2>&1
+          for dataset in TPCH JOB example imdb-kaggle; do
+            (cd output-training-data/Spark_$dataset/generated_jobs && sbt -batch package)
+          done
+      - name: Run the TPC-H Spark jobs on a small TPC-H dataset
+        if: matrix.python == '3.13'
+        run: |
+          exec > >(tee -a "$RUNNER_TEMP/ci.log") 2>&1
+          git clone --depth 1 https://github.com/electrum/tpch-dbgen.git "$RUNNER_TEMP/dbgen"
+          make -C "$RUNNER_TEMP/dbgen" -s
+          mkdir -p "$RUNNER_TEMP/tpch"
+          (cd "$RUNNER_TEMP/dbgen" && DSS_PATH="$RUNNER_TEMP/tpch" ./dbgen -s 0.01 -f)
+          chmod 644 "$RUNNER_TEMP"/tpch/*.tbl
+          pip install pyspark==3.5.3
+          python datafarm/execution/spark/run_spark_jobs.py output-training-data/Spark_TPCH/generated_jobs \
+            --data "$RUNNER_TEMP/tpch" --no-build --master "local[2]" --conf spark.ui.enabled=false \
+            --plans "$RUNNER_TEMP/spark_plans" --output "$RUNNER_TEMP/spark_results.csv" --timeout 600
+          cat "$RUNNER_TEMP/spark_results.csv"
+      - name: Run the example Spark jobs
+        if: matrix.python == '3.13'
+        run: |
+          exec > >(tee -a "$RUNNER_TEMP/ci.log") 2>&1
+          python datafarm/execution/spark/run_spark_jobs.py output-training-data/Spark_example/generated_jobs \
+            --data datasets/example/data --no-build --master "local[2]" --conf spark.ui.enabled=false \
+            --output "$RUNNER_TEMP/example_spark.csv" --timeout 600
+          cat "$RUNNER_TEMP/example_spark.csv"
+      - name: Compile the Flink jobs and run the TPC-H and example Flink jobs
+        if: matrix.python == '3.13'
+        run: |
+          exec > >(tee -a "$RUNNER_TEMP/ci.log") 2>&1
+          python datafarm/execution/flink/run_flink_jobs.py output-training-data/Flink_JOB/generated_jobs --build-only
+          python datafarm/execution/flink/run_flink_jobs.py output-training-data/Flink_imdb-kaggle/generated_jobs --build-only
+          python datafarm/execution/flink/run_flink_jobs.py output-training-data/Flink_TPCH/generated_jobs \
+            --data "$RUNNER_TEMP/tpch" --timeout 600 --output "$RUNNER_TEMP/flink_results.csv"
+          cat "$RUNNER_TEMP/flink_results.csv"
+          python datafarm/execution/flink/run_flink_jobs.py output-training-data/Flink_example/generated_jobs \
+            --data datasets/example/data --timeout 600 --output "$RUNNER_TEMP/example_flink.csv"
+          cat "$RUNNER_TEMP/example_flink.csv"
+      - name: Same seed gives the same jobs
+        run: |
+          exec > >(tee -a "$RUNNER_TEMP/ci.log") 2>&1
+          python RunGenerator.py --dataset JOB --platform SQL --plans 5 --jobs-per-plan 2 --experiment again
+          diff -r output-training-data/SQL_JOB/generated_jobs output-training-data/again/generated_jobs
+      # Apache Wayang 1.1 is built for Java 17; last, since the generator (Scala 2.11) needs Java 11
+      - uses: actions/setup-java@v4
+        if: matrix.python == '3.13'
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: sbt
+      - name: Compile the Wayang jobs against Apache Wayang
+        if: matrix.python == '3.13'
+        run: |
+          exec > >(tee -a "$RUNNER_TEMP/ci.log") 2>&1
+          for dataset in TPCH JOB example; do
+            (cd output-training-data/Wayang_$dataset/generated_jobs && sbt -batch compile)
+          done
+      - name: Run the TPC-H Wayang jobs on a small TPC-H dataset
+        if: matrix.python == '3.13'
+        run: |
+          exec > >(tee -a "$RUNNER_TEMP/ci.log") 2>&1
+          if [ ! -f "$RUNNER_TEMP/tpch/lineitem.tbl" ]; then
+            git clone --depth 1 https://github.com/electrum/tpch-dbgen.git "$RUNNER_TEMP/dbgen"
+            make -C "$RUNNER_TEMP/dbgen" -s
+            mkdir -p "$RUNNER_TEMP/tpch"
+            (cd "$RUNNER_TEMP/dbgen" && DSS_PATH="$RUNNER_TEMP/tpch" ./dbgen -s 0.01 -f)
+            chmod 644 "$RUNNER_TEMP"/tpch/*.tbl
+          fi
+          for platforms in java spark; do
+            python datafarm/execution/wayang/run_wayang_jobs.py output-training-data/Wayang_TPCH/generated_jobs \
+              --data "$RUNNER_TEMP/tpch" --platforms $platforms --timeout 600 \
+              --output "$RUNNER_TEMP/wayang_results_$platforms.csv"
+            cat "$RUNNER_TEMP/wayang_results_$platforms.csv"
+            python datafarm/execution/wayang/run_wayang_jobs.py output-training-data/Wayang_example/generated_jobs \
+              --data datasets/example/data --platforms $platforms --timeout 600 \
+              --output "$RUNNER_TEMP/example_wayang_$platforms.csv"
+            cat "$RUNNER_TEMP/example_wayang_$platforms.csv"
+          done
+      - name: Run the TPC-H and example SQL jobs on DuckDB and PostgreSQL
+        if: matrix.python == '3.13'
+        run: |
+          exec > >(tee -a "$RUNNER_TEMP/ci.log") 2>&1
+          pip install "psycopg[binary]"
+          sudo systemctl start postgresql.service
+          sudo -u postgres psql -c "ALTER USER postgres PASSWORD 'postgres'"
+          export DATAFARM_POSTGRES="host=localhost user=postgres password=postgres dbname=postgres"
+          export DATAFARM_DUCKDB="$RUNNER_TEMP/tpch.duckdb"
+          for engine in duckdb postgres; do
+            python datafarm/execution/sql/load_sql_data.py --engine $engine --dataset TPCH --data "$RUNNER_TEMP/tpch" \
+              --schema output-training-data/SQL_TPCH/generated_jobs/schema.sql
+            python datafarm/execution/sql/run_sql_jobs.py output-training-data/SQL_TPCH/generated_jobs --engine $engine \
+              --timeout 600 --output "$RUNNER_TEMP/sql_results_$engine.csv"
+          done
+          export DATAFARM_DUCKDB="$RUNNER_TEMP/example.duckdb"
+          sudo -u postgres psql -c "CREATE DATABASE example"
+          export DATAFARM_POSTGRES="host=localhost user=postgres password=postgres dbname=example"
+          for engine in duckdb postgres; do
+            python datafarm/execution/sql/load_sql_data.py --engine $engine --dataset example --data datasets/example/data \
+              --schema output-training-data/SQL_example/generated_jobs/schema.sql
+            python datafarm/execution/sql/run_sql_jobs.py output-training-data/SQL_example/generated_jobs --engine $engine \
+              --timeout 600 --output "$RUNNER_TEMP/example_$engine.csv"
+          done
+      - name: Same row counts on every platform (TPC-H, then the example dataset)
+        if: matrix.python == '3.13'
+        run: |
+          exec > >(tee -a "$RUNNER_TEMP/ci.log") 2>&1
+          python .github/scripts/compare_row_counts.py \
+            spark="$RUNNER_TEMP/spark_results.csv" \
+            flink="$RUNNER_TEMP/flink_results.csv" \
+            wayang-java="$RUNNER_TEMP/wayang_results_java.csv" \
+            wayang-spark="$RUNNER_TEMP/wayang_results_spark.csv" \
+            sql-duckdb="$RUNNER_TEMP/sql_results_duckdb.csv" \
+            sql-postgres="$RUNNER_TEMP/sql_results_postgres.csv"
+          python .github/scripts/compare_row_counts.py \
+            spark="$RUNNER_TEMP/example_spark.csv" \
+            flink="$RUNNER_TEMP/example_flink.csv" \
+            wayang-java="$RUNNER_TEMP/example_wayang_java.csv" \
+            wayang-spark="$RUNNER_TEMP/example_wayang_spark.csv" \
+            sql-duckdb="$RUNNER_TEMP/example_duckdb.csv" \
+            sql-postgres="$RUNNER_TEMP/example_postgres.csv"
+      - name: Report the end of the log
+        if: failure()
+        run: |
+          tail -n 40 "$RUNNER_TEMP/ci.log" | grep -v '^\s*$' | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}' > "$RUNNER_TEMP/tail.txt"
+          echo "::error title=Last lines of the failing step::$(cat "$RUNNER_TEMP/tail.txt")"
+
+  labeling:
+    name: Labeling code (Python 3.8)
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.8"
+      - name: Install requirements
+        run: |
+          sudo apt-get update && sudo apt-get install -y graphviz libgraphviz-dev
+          pip install -r requirements-labeling.txt "pytest<8"
+      - name: Tests of the quantile forest
+        run: python -m pytest -q datafarm/labeling/ActiveModel/quantile/tests
+      - name: Every module imports
+        env:
+          MPLBACKEND: Agg
+        run: |
+          python - <<'EOF'
+          import importlib, pkgutil, datafarm
+          for m in pkgutil.walk_packages(datafarm.__path__, "datafarm."):
+              importlib.import_module(m.name)
+          import RunGenerator, RunLabelForecaster
+          print("all modules import")
+          EOF

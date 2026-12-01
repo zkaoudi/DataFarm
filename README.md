@@ -1,10 +1,10 @@
 # DataFarm
 
-[![CI](https://github.com/zkaoudi/Datafarm/actions/workflows/ci.yml/badge.svg)](https://github.com/zkaoudi/Datafarm/actions/workflows/ci.yml)
+[![CI](https://github.com/zkaoudi/DataFarm/actions/workflows/ci.yml/badge.svg)](https://github.com/zkaoudi/DataFarm/actions/workflows/ci.yml)
 
-DataFarm-X generates large workloads of realistic jobs, and labels them with run times, as training data for
-ML-based data management: learned cost models, learned query optimizers and the like. It extends
-[DataFarm](#citation), which generated Flink jobs, to several platforms (the "X"):
+DataFarm generates large workloads of realistic jobs, and labels them with run times, as training data for
+ML-based data management: learned cost models, learned query optimizers and the like. This version extends the
+original [DataFarm](#citation), which generated Flink jobs, to several platforms and to any dataset:
 
 - **Platforms:** Flink, Apache Wayang, Spark and SQL (PostgreSQL, DuckDB).
 - **Datasets:** TPC-H, the Join Order Benchmark (JOB), the IMDb dataset of the original DataFarm paper, and any
@@ -16,7 +16,7 @@ queries, and compared across platforms.
 
 ## Citation
 
-DataFarm extends DataFarm. If you use it in your research, please cite:
+This is an extended version of DataFarm. If you use it in your research, please cite:
 
 > Francesco Ventura, Zoi Kaoudi, Jorge-Arnulfo Quiané-Ruiz, and Volker Markl. 2021. Expand your Training Limits!
 > Generating Training Data for ML-based Data Management. In *Proceedings of the 2021 International Conference on
@@ -82,8 +82,8 @@ takes a few minutes. (`docker-compose.yml` sets up a container with all of this,
 `/usr/src/app`.)
 
 ```bash
-git clone https://github.com/zkaoudi/Datafarm-X.git
-cd Datafarm-X
+git clone https://github.com/zkaoudi/DataFarm.git
+cd DataFarm
 pip install -r requirements.txt duckdb
 
 # 1. generate 10 abstract plans x 5 jobs = 50 SQL queries
@@ -266,7 +266,7 @@ pair works, since the operators mean the same on every platform. `RunGenerator.p
 [input workloads](datasets/README.md#input-workloads) for the details.
 
 **Difference from the DataFarm paper:** the paper learns Flink's operators by their names, `Reduce` and
-`GroupReduce`, although Flink uses both for keyed and global aggregations. DataFarm-X learns them by what they
+`GroupReduce`, although Flink uses both for keyed and global aggregations. This version learns them by what they
 compute, as above, so that a reduce means the same on every platform. On the TPC-H input workload, 40 of the 72
 reduce operators are learned in the other category than in the paper, so the generated plans differ from the
 paper's.

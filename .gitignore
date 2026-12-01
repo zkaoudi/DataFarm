@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+
+# generated workloads, jobs and labels (see CONFIG.BASE_PATH)
+/output-training-data/*
+!/output-training-data/README.md
+.DS_Store
+*.egg-info/
