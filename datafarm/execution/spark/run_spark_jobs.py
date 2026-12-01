@@ -72,11 +72,19 @@ def data_path(path):
     return path if path.endswith("/") else path + "/"
 
 
+# a Java exception line, e.g. 'java.net.BindException: ...' or 'Caused by: java.lang.NullPointerException'
+EXCEPTION = re.compile(r'^(?:Exception in thread "[^"]*" )?(?:Caused by: )?[\w$]+(?:\.[\w$]+)+(?:Exception|Error)\b')
+
+
 def error_line(stderr):
-    """The most informative line of a failed job's stderr: the last exception, else its last line."""
+    """The most informative line of a failed job's stderr: the first exception, which is the root of the ones
+    that follow it, else the last line that mentions an error, else the last line."""
     lines = [l.strip() for l in stderr.splitlines() if l.strip()]
+    for l in lines:
+        if EXCEPTION.match(l):
+            return l[:300]
     for l in reversed(lines):
-        if re.search(r"(Exception|Error)\b[:\s]", l) and not l.startswith("at "):
+        if re.search(r"(Exception|Error|ERROR)\b", l) and not l.startswith("at "):
             return l[:300]
     return lines[-1][:300] if lines else ""
 
@@ -86,6 +94,11 @@ def run(jar, names, data, spark_submit="spark-submit", master="local[*]", plans_
     results = []
     if plans_dir:
         os.makedirs(plans_dir, exist_ok=True)
+    env = os.environ.copy()
+    if master.startswith("local") and not env.get("SPARK_LOCAL_IP"):
+        # a local driver binds to the machine's hostname, which some machines (often Macs) can not resolve;
+        # Spark then fails to start and every job fails with "SparkEnv ... is null"
+        env["SPARK_LOCAL_IP"] = "127.0.0.1"
     for name in names:
         cmd = [spark_submit, "--class", f"{PACKAGE}.{name}", "--master", master, *spark_args, jar, data]
         if plans_dir:
@@ -93,7 +106,7 @@ def run(jar, names, data, spark_submit="spark-submit", master="local[*]", plans_
         start = time.time()
         try:
             p = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, universal_newlines=True,
-                               timeout=timeout)
+                               timeout=timeout, env=env)
             wall_ms = round((time.time() - start) * 1000)
             m = re.search(rf"^{name}: (\d+) rows in (\d+) ms$", p.stdout, re.M)
             if p.returncode == 0 and m:
