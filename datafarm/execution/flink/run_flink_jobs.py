@@ -118,6 +118,20 @@ def saved_classpath(folder):
         return fh.read().strip()
 
 
+def java_version(java):
+    """The major version of a java command (8 for 1.8.0_392, 17 for 17.0.15), or None if it can not be run."""
+    try:
+        out = subprocess.run([java, "-version"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                             universal_newlines=True, timeout=60).stdout
+    except (OSError, subprocess.SubprocessError):
+        return None
+    m = re.search(r'version "(\d+)(?:\.(\d+))?', out)
+    if not m:
+        return None
+    major = int(m.group(1))
+    return int(m.group(2) or 0) if major == 1 else major
+
+
 def default_java():
     home = os.environ.get("JAVA_HOME")
     return os.path.join(home, "bin", "java") if home else "java"
@@ -178,6 +192,13 @@ def main(argv=None):
                     help="extra JVM option, repeatable, e.g. --jvm-option=-Xmx4g")
     ap.add_argument("--timeout", type=int, default=0, help="timeout per job in seconds (0 = none)")
     args = ap.parse_args(argv)
+
+    # Flink 1.10 runs on Java 8 or 11 only; on later versions its jobs hang or time out
+    version = java_version(args.java)
+    if version not in (8, 11):
+        raise SystemExit(f"Flink 1.10 needs Java 8 or 11, but {args.java} is "
+                         f"{'Java ' + str(version) if version else 'not a working Java'}. Point JAVA_HOME (or "
+                         f"--java) to a Java 11, e.g. with SDKMAN: sdk install java 11.0.25-tem; sdk use java 11.0.25-tem")
 
     names = job_names(args.folder)
     if args.jobs:
