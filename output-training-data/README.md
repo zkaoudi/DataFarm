@@ -12,7 +12,8 @@
   input_workload_plans/                only if the input workload is SQL queries: the queries translated into
                                        the plans the abstract plans are learned from
   runs/<system>/                       written by the runners of datafarm/execution/, one folder per system
-                                       (duckdb, postgres, flink, spark, wayang):
+                                       (duckdb, postgres, flink, spark, and wayang-java, wayang-spark or
+                                       wayang-java-spark after the platforms Wayang may use):
     results.csv                        status, number of result rows and run time of every job
     plans/                             the jobs' plans, where the runner saves them
 

@@ -138,7 +138,8 @@ Each run of `RunGenerator.py` writes an experiment folder, `output-training-data
 When you run the jobs (see [Labeling jobs with run times](#labeling-jobs-with-run-times)), the runners write their
 results next to them, in `runs/<system>/` of the same experiment folder: `results.csv` with the status, number of
 result rows and run time of every job, and `plans/` with the jobs' plans where the runner saves them. Each system has
-its own folder (`duckdb`, `postgres`, `flink`, `spark`, `wayang`), so the run times of the same jobs on several
+its own folder (`duckdb`, `postgres`, `flink`, `spark`, and `wayang-java`, `wayang-spark` or `wayang-java-spark` after
+the platforms Wayang may use), so the run times of the same jobs on several
 systems sit side by side. `--output` writes the CSV elsewhere.
 
 The run times come from running the jobs (see [Labeling jobs with run times](#labeling-jobs-with-run-times)).

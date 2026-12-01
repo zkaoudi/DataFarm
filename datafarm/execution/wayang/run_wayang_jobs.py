@@ -136,7 +136,8 @@ def main(argv=None):
     ap.add_argument("--data", required=True, help="folder (or URL) with the input files, e.g. the TPC-H .tbl files")
     ap.add_argument("--platforms", default="java",
                     help="platforms Wayang may use: java, spark or java,spark (default: %(default)s)")
-    ap.add_argument("--output", help="results CSV (default: <experiment>/runs/wayang/results.csv)")
+    ap.add_argument("--output", help="results CSV (default: <experiment>/runs/wayang-<platforms>/results.csv, "
+                                     "e.g. runs/wayang-java-spark/)")
     ap.add_argument("--jobs", nargs="+", metavar="JobXvY", help="run only these jobs")
     ap.add_argument("--no-build", action="store_true",
                     help="use the classpath saved by the last build instead of compiling")
@@ -161,7 +162,9 @@ def main(argv=None):
     if not names:
         raise SystemExit(f"No JobXvY.scala files in {args.folder}")
 
-    args.output = args.output or run_path(args.folder, "wayang", "results.csv")
+    # one folder per set of platforms, e.g. runs/wayang-java/, runs/wayang-java-spark/
+    system = "wayang-" + "-".join(sorted(set(platforms.split(","))))
+    args.output = args.output or run_path(args.folder, system, "results.csv")
     classpath = saved_classpath(args.folder) if args.no_build else build(args.folder, args.sbt)
     data = args.data if ":/" in args.data else os.path.abspath(args.data)
     results = run(classpath, names, data, platforms, args.java, args.jvm_option, args.timeout or None)
