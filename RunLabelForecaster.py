@@ -1,8 +1,8 @@
 """
 Label generated Flink jobs on TPC-H with their run times (optional; see "Labeling jobs" in the README).
 
-    python RunGenerator.py --platform Flink --dataset TPCH
-    python RunLabelForecaster.py                     # labels output-training-data/Flink_TPCH/
+    python RunGenerator.py --platform flink --dataset tpch
+    python RunLabelForecaster.py                     # labels output-training-data/flink_tpch/
 
 Needs Python 3.6-3.8 with requirements-labeling.txt and a running Flink 1.10 cluster (FLINK_HOME etc. in CONFIG.py).
 """
@@ -321,13 +321,13 @@ def run(config):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--experiment", default=CONFIG.EXPERIMENT_ID or "Flink_TPCH",
-                    help="experiment folder with the generated Flink jobs (default: Flink_TPCH)")
+    ap.add_argument("--experiment", default=CONFIG.EXPERIMENT_ID or "flink_tpch",
+                    help="experiment folder with the generated Flink jobs (default: flink_tpch)")
     ap.add_argument("--output", default=CONFIG.OUTPUT_PATH,
                     help="folder that contains the experiment folder (default: output-training-data/)")
     args = ap.parse_args(argv)
     # the label forecaster runs Flink jobs and uses TPC-H table cardinalities
-    CONFIG.update(TARGET_PLATFORM="Flink", DATA_MANAGER="TPCH", EXPERIMENT_ID=args.experiment,
+    CONFIG.update(TARGET_PLATFORM="flink", DATA_MANAGER="tpch", EXPERIMENT_ID=args.experiment,
                   OUTPUT_PATH=os.path.abspath(args.output) if args.output else "")
     config = CONFIG
     random_sampling = False

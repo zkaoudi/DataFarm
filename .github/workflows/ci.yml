@@ -67,10 +67,10 @@ jobs:
       - name: Generate jobs for every platform and dataset
         run: |
           exec > >(tee -a "$RUNNER_TEMP/ci.log") 2>&1
-          for combo in TPCH:Flink TPCH:Wayang TPCH:Spark TPCH:SQL \
-                       JOB:Flink JOB:Wayang JOB:Spark JOB:SQL \
-                       example:Flink example:Wayang example:Spark example:SQL \
-                       imdb-kaggle:Flink imdb-kaggle:Spark imdb-kaggle:SQL; do
+          for combo in tpch:flink tpch:wayang tpch:spark tpch:sql \
+                       job:flink job:wayang job:spark job:sql \
+                       example:flink example:wayang example:spark example:sql \
+                       imdb-kaggle:flink imdb-kaggle:spark imdb-kaggle:sql; do
             dataset=${combo%%:*}; platform=${combo#*:}
             echo "::group::$platform on $dataset"
             python RunGenerator.py --dataset $dataset --platform $platform --plans 5 --jobs-per-plan 2
@@ -85,19 +85,19 @@ jobs:
       - name: Check the SQL jobs with DuckDB
         run: |
           exec > >(tee -a "$RUNNER_TEMP/ci.log") 2>&1
-          for dataset in TPCH JOB example imdb-kaggle; do
-            python .github/scripts/check_sql_jobs.py output-training-data/SQL_$dataset/generated_jobs
+          for dataset in tpch job example imdb-kaggle; do
+            python .github/scripts/check_sql_jobs.py output-training-data/sql_$dataset/generated_jobs
           done
           # show a few generated queries in the log
-          for f in output-training-data/SQL_JOB/generated_jobs/Job[0-4]v0.sql output-training-data/SQL_TPCH/generated_jobs/Job[0-4]v0.sql; do
+          for f in output-training-data/sql_job/generated_jobs/Job[0-4]v0.sql output-training-data/sql_tpch/generated_jobs/Job[0-4]v0.sql; do
             echo "== $f"; cat "$f"
           done
           # the jobs compared across platforms below filter typed columns (decimal, date, timestamp)
           python - <<'EOF'
           import glob, re
           found = set()
-          for dataset in ("TPCH", "example"):
-              sql = " ".join(open(f).read() for f in glob.glob(f"output-training-data/SQL_{dataset}/generated_jobs/Job*.sql"))
+          for dataset in ("tpch", "example"):
+              sql = " ".join(open(f).read() for f in glob.glob(f"output-training-data/sql_{dataset}/generated_jobs/Job*.sql"))
               for kind, p in {"date": r"DATE '", "timestamp": r"TIMESTAMP '",
                               "decimal": r"(price|quantity|acctbal|supplycost|totalprice) (<|>|BETWEEN)"}.items():
                   if re.search(p, sql):
@@ -109,8 +109,8 @@ jobs:
         if: matrix.python == '3.13'
         run: |
           exec > >(tee -a "$RUNNER_TEMP/ci.log") 2>&1
-          for dataset in TPCH JOB example imdb-kaggle; do
-            (cd output-training-data/Spark_$dataset/generated_jobs && sbt -batch package)
+          for dataset in tpch job example imdb-kaggle; do
+            (cd output-training-data/spark_$dataset/generated_jobs && sbt -batch package)
           done
       - name: Run the TPC-H Spark jobs on a small TPC-H dataset
         if: matrix.python == '3.13'
@@ -122,7 +122,7 @@ jobs:
           (cd "$RUNNER_TEMP/dbgen" && DSS_PATH="$RUNNER_TEMP/tpch" ./dbgen -s 0.01 -f)
           chmod 644 "$RUNNER_TEMP"/tpch/*.tbl
           pip install pyspark==3.5.3
-          python datafarm/execution/spark/run_spark_jobs.py output-training-data/Spark_TPCH/generated_jobs \
+          python datafarm/execution/spark/run_spark_jobs.py output-training-data/spark_tpch/generated_jobs \
             --data "$RUNNER_TEMP/tpch" --no-build --master "local[2]" --conf spark.ui.enabled=false \
             --plans "$RUNNER_TEMP/spark_plans" --output "$RUNNER_TEMP/spark_results.csv" --timeout 600
           cat "$RUNNER_TEMP/spark_results.csv"
@@ -130,7 +130,7 @@ jobs:
         if: matrix.python == '3.13'
         run: |
           exec > >(tee -a "$RUNNER_TEMP/ci.log") 2>&1
-          python datafarm/execution/spark/run_spark_jobs.py output-training-data/Spark_example/generated_jobs \
+          python datafarm/execution/spark/run_spark_jobs.py output-training-data/spark_example/generated_jobs \
             --data datasets/example/data --no-build --master "local[2]" --conf spark.ui.enabled=false \
             --output "$RUNNER_TEMP/example_spark.csv" --timeout 600
           cat "$RUNNER_TEMP/example_spark.csv"
@@ -138,19 +138,19 @@ jobs:
         if: matrix.python == '3.13'
         run: |
           exec > >(tee -a "$RUNNER_TEMP/ci.log") 2>&1
-          python datafarm/execution/flink/run_flink_jobs.py output-training-data/Flink_JOB/generated_jobs --build-only
-          python datafarm/execution/flink/run_flink_jobs.py output-training-data/Flink_imdb-kaggle/generated_jobs --build-only
-          python datafarm/execution/flink/run_flink_jobs.py output-training-data/Flink_TPCH/generated_jobs \
+          python datafarm/execution/flink/run_flink_jobs.py output-training-data/flink_job/generated_jobs --build-only
+          python datafarm/execution/flink/run_flink_jobs.py output-training-data/flink_imdb-kaggle/generated_jobs --build-only
+          python datafarm/execution/flink/run_flink_jobs.py output-training-data/flink_tpch/generated_jobs \
             --data "$RUNNER_TEMP/tpch" --timeout 600 --output "$RUNNER_TEMP/flink_results.csv"
           cat "$RUNNER_TEMP/flink_results.csv"
-          python datafarm/execution/flink/run_flink_jobs.py output-training-data/Flink_example/generated_jobs \
+          python datafarm/execution/flink/run_flink_jobs.py output-training-data/flink_example/generated_jobs \
             --data datasets/example/data --timeout 600 --output "$RUNNER_TEMP/example_flink.csv"
           cat "$RUNNER_TEMP/example_flink.csv"
       - name: Same seed gives the same jobs
         run: |
           exec > >(tee -a "$RUNNER_TEMP/ci.log") 2>&1
-          python RunGenerator.py --dataset JOB --platform SQL --plans 5 --jobs-per-plan 2 --experiment again
-          diff -r output-training-data/SQL_JOB/generated_jobs output-training-data/again/generated_jobs
+          python RunGenerator.py --dataset job --platform sql --plans 5 --jobs-per-plan 2 --experiment again
+          diff -r output-training-data/sql_job/generated_jobs output-training-data/again/generated_jobs
       # Apache Wayang 1.1 is built for Java 17; last, since the generator (Scala 2.11) needs Java 11
       - uses: actions/setup-java@v4
         if: matrix.python == '3.13'
@@ -162,8 +162,8 @@ jobs:
         if: matrix.python == '3.13'
         run: |
           exec > >(tee -a "$RUNNER_TEMP/ci.log") 2>&1
-          for dataset in TPCH JOB example; do
-            (cd output-training-data/Wayang_$dataset/generated_jobs && sbt -batch compile)
+          for dataset in tpch job example; do
+            (cd output-training-data/wayang_$dataset/generated_jobs && sbt -batch compile)
           done
       - name: Run the TPC-H Wayang jobs on a small TPC-H dataset
         if: matrix.python == '3.13'
@@ -177,11 +177,11 @@ jobs:
             chmod 644 "$RUNNER_TEMP"/tpch/*.tbl
           fi
           for platforms in java spark; do
-            python datafarm/execution/wayang/run_wayang_jobs.py output-training-data/Wayang_TPCH/generated_jobs \
+            python datafarm/execution/wayang/run_wayang_jobs.py output-training-data/wayang_tpch/generated_jobs \
               --data "$RUNNER_TEMP/tpch" --platforms $platforms --timeout 600 \
               --output "$RUNNER_TEMP/wayang_results_$platforms.csv"
             cat "$RUNNER_TEMP/wayang_results_$platforms.csv"
-            python datafarm/execution/wayang/run_wayang_jobs.py output-training-data/Wayang_example/generated_jobs \
+            python datafarm/execution/wayang/run_wayang_jobs.py output-training-data/wayang_example/generated_jobs \
               --data datasets/example/data --platforms $platforms --timeout 600 \
               --output "$RUNNER_TEMP/example_wayang_$platforms.csv"
             cat "$RUNNER_TEMP/example_wayang_$platforms.csv"
@@ -196,9 +196,9 @@ jobs:
           export DATAFARM_POSTGRES="host=localhost user=postgres password=postgres dbname=postgres"
           export DATAFARM_DUCKDB="$RUNNER_TEMP/tpch.duckdb"
           for engine in duckdb postgres; do
-            python datafarm/execution/sql/load_sql_data.py --engine $engine --dataset TPCH --data "$RUNNER_TEMP/tpch" \
-              --schema output-training-data/SQL_TPCH/generated_jobs/schema.sql
-            python datafarm/execution/sql/run_sql_jobs.py output-training-data/SQL_TPCH/generated_jobs --engine $engine \
+            python datafarm/execution/sql/load_sql_data.py --engine $engine --dataset tpch --data "$RUNNER_TEMP/tpch" \
+              --schema output-training-data/sql_tpch/generated_jobs/schema.sql
+            python datafarm/execution/sql/run_sql_jobs.py output-training-data/sql_tpch/generated_jobs --engine $engine \
               --timeout 600 --output "$RUNNER_TEMP/sql_results_$engine.csv"
           done
           export DATAFARM_DUCKDB="$RUNNER_TEMP/example.duckdb"
@@ -206,9 +206,10 @@ jobs:
           export DATAFARM_POSTGRES="host=localhost user=postgres password=postgres dbname=example"
           for engine in duckdb postgres; do
             python datafarm/execution/sql/load_sql_data.py --engine $engine --dataset example --data datasets/example/data \
-              --schema output-training-data/SQL_example/generated_jobs/schema.sql
-            python datafarm/execution/sql/run_sql_jobs.py output-training-data/SQL_example/generated_jobs --engine $engine \
-              --timeout 600 --output "$RUNNER_TEMP/example_$engine.csv"
+              --schema output-training-data/sql_example/generated_jobs/schema.sql
+            # without --output: the results go to the experiment folder, runs/<engine>/results.csv
+            python datafarm/execution/sql/run_sql_jobs.py output-training-data/sql_example/generated_jobs --engine $engine \
+              --timeout 600
           done
       - name: Same row counts on every platform (TPC-H, then the example dataset)
         if: matrix.python == '3.13'
@@ -226,8 +227,8 @@ jobs:
             flink="$RUNNER_TEMP/example_flink.csv" \
             wayang-java="$RUNNER_TEMP/example_wayang_java.csv" \
             wayang-spark="$RUNNER_TEMP/example_wayang_spark.csv" \
-            sql-duckdb="$RUNNER_TEMP/example_duckdb.csv" \
-            sql-postgres="$RUNNER_TEMP/example_postgres.csv"
+            sql-duckdb=output-training-data/sql_example/runs/duckdb/results.csv \
+            sql-postgres=output-training-data/sql_example/runs/postgres/results.csv
       - name: Report the end of the log
         if: failure()
         run: |

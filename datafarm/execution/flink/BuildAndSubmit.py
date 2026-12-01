@@ -190,7 +190,14 @@ def job_id_v(s):
     return int(ss[0]), int(ss[1])
 
 
+def create_output_folders():
+    """The folders labeling writes to: the execution plans and the task-manager details of the jobs it runs."""
+    for folder in (CONFIG.GENERATED_JOB_OUTPUT_PLAN_PATH, CONFIG.GENERATED_JOB_TASK_MANAGER_DETAILS_OUTPUT_PATH):
+        os.makedirs(folder, exist_ok=True)
+
+
 def run_jobs(job_projects):
+    create_output_folders()
     if job_projects.__len__() == 0:
         print("All jobs already executed, remove filter to re-execute everything and override results.")
     else:

@@ -6,7 +6,7 @@ The IMDb dataset used in the original DataFarm paper:
 > ML-based Data Management.* SIGMOD 2021.
 
 ```bash
-python RunGenerator.py --dataset imdb-kaggle --platform Flink --plans 10 --jobs-per-plan 2
+python RunGenerator.py --dataset imdb-kaggle --platform flink --plans 10 --jobs-per-plan 2
 ```
 
 It has five tables of the IMDb dump: `name_basics`, `title_basics`, `title_akas`, `title_principals` and

@@ -20,7 +20,7 @@ table): row counts, the selectivity of every filter and the distinct values of t
 
 Usage:
     python -m datafarm.dataset_setup.add_dataset datasets/<name> [--data /path/to/files] [--queries DIR]
-    python RunGenerator.py --dataset <name> --platform Spark
+    python RunGenerator.py --dataset <name> --platform spark
 """
 import argparse
 import datetime
@@ -398,7 +398,7 @@ def main(argv=None):
     log(f"| wrote {os.path.join(folder, 'catalog.json')}: {len(catalog['joins'])} join edges, "
         f"{sum(len(t['filters']) for t in catalog['tables'])} filter candidates")
 
-    log(f"| done: python RunGenerator.py --dataset {name} --platform <Flink|Wayang|Spark|SQL>")
+    log(f"| done: python RunGenerator.py --dataset {name} --platform <flink|wayang|spark|sql>")
 
 
 if __name__ == "__main__":

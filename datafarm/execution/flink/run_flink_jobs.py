@@ -12,7 +12,7 @@ counts its rows; TPC-H jobs only report their run time (rows stays empty).
 
 Usage:
     python datafarm/execution/flink/run_flink_jobs.py output-training-data/<EXPERIMENT_ID>/generated_jobs \\
-        --data /path/to/data/ --output results.csv [--parallelism 2]
+        --data /path/to/data/ [--parallelism 2]
 
 Needs Java 8 or 11 (Flink 1.10) and sbt. To submit jobs to a Flink cluster instead, build each project
 with `sbt assembly` and use datafarm/execution/flink/BuildAndSubmit.py.
@@ -24,10 +24,22 @@ import os
 import re
 import shutil
 import subprocess
-import tempfile
 import time
 
 FIELDS = ["job", "status", "rows", "ms", "wall_ms", "error"]
+
+
+def run_path(jobs_folder, system, name):
+    """`<experiment>/runs/<system>/<name>`, next to the generated_jobs folder `jobs_folder`."""
+    experiment = os.path.dirname(os.path.abspath(jobs_folder.rstrip("/\\")))
+    return os.path.join(experiment, "runs", system, name)
+
+
+def write_results(path, results):
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    with open(path, "w", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=FIELDS)
+        w.writeheader(); w.writerows(results)
 BUILD_DIR = os.path.join("target", "flink-local")
 CLASSPATH_FILE = "datafarm-classpath.txt"
 FLINK_VERSION = "1.10.0"
@@ -149,8 +161,9 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("folder", help="generated_jobs folder with one JobXvY/ sbt project per job")
     ap.add_argument("--data", help="folder with the input files (required unless --build-only)")
-    ap.add_argument("--output", default="flink_job_results.csv", help="results CSV (default: %(default)s)")
-    ap.add_argument("--plans", metavar="DIR", help="folder for the execution plans the jobs save (default: a temporary one)")
+    ap.add_argument("--output", help="results CSV (default: <experiment>/runs/flink/results.csv)")
+    ap.add_argument("--plans", metavar="DIR", help="folder for the execution plans the jobs save "
+                                                   "(default: <experiment>/runs/flink/plans/)")
     ap.add_argument("--jobs", nargs="+", metavar="JobXvY", help="run only these jobs")
     ap.add_argument("--parallelism", type=int, default=2, help="parallelism of the local environment (default: %(default)s)")
     ap.add_argument("--heap", default="1g", help="task manager heap of the local environment (default: %(default)s)")
@@ -179,13 +192,12 @@ def main(argv=None):
     if not args.data:
         ap.error("--data is required")
     data = os.path.join(os.path.abspath(args.data), "")  # the jobs append the file names
-    plan_dir = os.path.abspath(args.plans) if args.plans else tempfile.mkdtemp(prefix="flink-plans-")
+    plan_dir = os.path.abspath(args.plans or run_path(args.folder, "flink", "plans"))
+    args.output = args.output or run_path(args.folder, "flink", "results.csv")
     os.makedirs(plan_dir, exist_ok=True)
     results = run(classpath, names, data, plan_dir, args.parallelism, args.heap, args.java, args.jvm_option,
                   args.timeout or None)
-    with open(args.output, "w", newline="") as fh:
-        w = csv.DictWriter(fh, fieldnames=FIELDS)
-        w.writeheader(); w.writerows(results)
+    write_results(args.output, results)
     errors = sum(r["status"] != "ok" for r in results)
     print(f"{len(results)} jobs, {errors} failed -> {args.output}")
     return 1 if errors else 0

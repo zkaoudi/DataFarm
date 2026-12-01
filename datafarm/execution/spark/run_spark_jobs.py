@@ -9,7 +9,7 @@ with its run time, row count and RDD lineage there.
 
 Usage:
     python datafarm/execution/spark/run_spark_jobs.py output-training-data/<EXPERIMENT_ID>/generated_jobs \\
-        --data /path/to/data/ --output results.csv [--master local[*]] [--plans DIR]
+        --data /path/to/data/ [--master local[*]] [--plans]
 
 spark-submit is taken from $SPARK_HOME/bin, or from the PATH (e.g. `pip install pyspark==3.5.3`).
 The jobs are built for Spark 3.5 and Scala 2.12, so use a Spark 3.5 build for Scala 2.12.
@@ -24,6 +24,19 @@ import time
 
 PACKAGE = "datafarm.generated.spark"
 FIELDS = ["job", "status", "rows", "ms", "wall_ms", "error"]
+
+
+def run_path(jobs_folder, system, name):
+    """`<experiment>/runs/<system>/<name>`, next to the generated_jobs folder `jobs_folder`."""
+    experiment = os.path.dirname(os.path.abspath(jobs_folder.rstrip("/\\")))
+    return os.path.join(experiment, "runs", system, name)
+
+
+def write_results(path, results):
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    with open(path, "w", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=FIELDS)
+        w.writeheader(); w.writerows(results)
 
 
 def job_names(folder):
@@ -101,9 +114,11 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("folder", help="folder with the generated JobXvY.scala files and their build.sbt")
     ap.add_argument("--data", required=True, help="folder (or URL) with the input files, e.g. the TPC-H .tbl files")
-    ap.add_argument("--output", default="spark_job_results.csv", help="results CSV (default: %(default)s)")
+    ap.add_argument("--output", help="results CSV (default: <experiment>/runs/spark/results.csv)")
     ap.add_argument("--master", default="local[*]", help="Spark master (default: %(default)s)")
-    ap.add_argument("--plans", metavar="DIR", help="let each job write JobXvY.json with its RDD lineage to DIR")
+    ap.add_argument("--plans", metavar="DIR", nargs="?", const="",
+                    help="let each job write JobXvY.json with its RDD lineage to DIR "
+                         "(default: <experiment>/runs/spark/plans/)")
     ap.add_argument("--jobs", nargs="+", metavar="JobXvY", help="run only these jobs")
     ap.add_argument("--jar", help="use this jar instead of building the jobs with sbt package")
     ap.add_argument("--no-build", action="store_true", help="use the jar already in target/ instead of building")
@@ -125,6 +140,10 @@ def main(argv=None):
     if not names:
         raise SystemExit(f"No JobXvY.scala files in {args.folder}")
 
+    if args.plans == "":
+        args.plans = run_path(args.folder, "spark", "plans")
+    args.output = args.output or run_path(args.folder, "spark", "results.csv")
+
     jar = args.jar or (find_jar(args.folder) if args.no_build else build(args.folder, args.sbt))
     spark_args = [a for kv in args.conf for a in ("--conf", kv)]
     if args.driver_memory:
@@ -132,9 +151,7 @@ def main(argv=None):
 
     results = run(jar, names, data_path(args.data), args.spark_submit, args.master, args.plans, spark_args,
                   args.timeout or None)
-    with open(args.output, "w", newline="") as fh:
-        w = csv.DictWriter(fh, fieldnames=FIELDS)
-        w.writeheader(); w.writerows(results)
+    write_results(args.output, results)
     errors = sum(r["status"] != "ok" for r in results)
     print(f"{len(results)} jobs, {errors} failed -> {args.output}")
     return 1 if errors else 0

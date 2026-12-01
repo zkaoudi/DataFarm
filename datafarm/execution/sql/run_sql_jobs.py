@@ -1,15 +1,17 @@
 """
 Run generated SQL jobs on DuckDB or PostgreSQL and record row counts, run times and errors.
 
-Runs every JobXvY.sql (--platform SQL) of a folder
-and writes a CSV with, per job, the status (ok, error or timeout), the number of rows of its result, the
-run time (executing the query and fetching its result), and the error if it failed. With --plans DIR it
-saves each job's estimated plan instead of running it: EXPLAIN (FORMAT JSON)
-(JobXvY.json).
+Runs every JobXvY.sql (--platform sql) of a generated_jobs folder and writes a CSV with, per job, the status
+(ok, error or timeout), the number of rows of its result, the run time (executing the query and fetching its
+result), and the error if it failed. By default the CSV is <experiment>/runs/<duckdb|postgres>/results.csv,
+next to the generated_jobs folder.
+
+With --plans it saves each job's estimated plan (EXPLAIN (FORMAT JSON)) as JobXvY.json instead of running it,
+by default in <experiment>/runs/<duckdb|postgres>/plans/, with the CSV in plans.csv next to it.
 
 Usage:
     python datafarm/execution/sql/run_sql_jobs.py output-training-data/<EXPERIMENT_ID>/generated_jobs \\
-        --engine duckdb|postgres [--connection ...] --output results.csv [--plans DIR] [--timeout 600]
+        --engine duckdb|postgres [--connection ...] [--plans] [--timeout 600]
 
 Load the data first with load_sql_data.py. See engines.py for the connection of each engine.
 """
@@ -25,6 +27,20 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirna
 from datafarm.execution.sql import engines  # noqa: E402
 
 FIELDS = ["job", "engine", "status", "rows", "ms", "error"]
+SYSTEMS = {"duckdb": "duckdb", "postgres": "postgres"}
+
+
+def run_path(jobs_folder, system, name):
+    """`<experiment>/runs/<system>/<name>`, next to the generated_jobs folder `jobs_folder`."""
+    experiment = os.path.dirname(os.path.abspath(jobs_folder.rstrip("/\\")))
+    return os.path.join(experiment, "runs", system, name)
+
+
+def write_results(path, results):
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    with open(path, "w", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=FIELDS)
+        w.writeheader(); w.writerows(results)
 
 
 def job_files(folder):
@@ -84,9 +100,10 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("folder", help="folder with the generated JobXvY.sql files")
     engines.add_arguments(ap)
-    ap.add_argument("--output", default="sql_job_results.csv", help="results CSV (default: %(default)s)")
-    ap.add_argument("--plans", "--showplan", metavar="DIR", dest="plans",
-                    help="save the estimated plans to DIR instead of running the jobs")
+    ap.add_argument("--output", help="results CSV (default: <experiment>/runs/<engine>/results.csv, or plans.csv with --plans)")
+    ap.add_argument("--plans", "--showplan", metavar="DIR", dest="plans", nargs="?", const="",
+                    help="save the estimated plans instead of running the jobs, to DIR "
+                         "(default: <experiment>/runs/<engine>/plans/)")
     ap.add_argument("--jobs", nargs="+", metavar="JobXvY", help="run only these jobs")
     ap.add_argument("--timeout", type=int, default=0, help="timeout per job in seconds (0 = none)")
     args = ap.parse_args(argv)
@@ -101,12 +118,16 @@ def main(argv=None):
     if not files:
         raise SystemExit(f"No JobXvY.sql files in {args.folder}")
 
+    system = SYSTEMS[args.engine]
+    if args.plans == "":
+        args.plans = run_path(args.folder, system, "plans")
+    if not args.output:
+        args.output = run_path(args.folder, system, "plans.csv" if args.plans is not None else "results.csv")
+
     conn = engines.connect(args.engine, engines.connection_string(args.engine, args.connection))
     results = run(args.engine, conn, files, args.plans, args.timeout)
     conn.close()
-    with open(args.output, "w", newline="") as fh:
-        w = csv.DictWriter(fh, fieldnames=FIELDS)
-        w.writeheader(); w.writerows(results)
+    write_results(args.output, results)
     errors = sum(r["status"] in ("error", "timeout") for r in results)
     print(f"{len(results)} jobs, {errors} failed -> {args.output}")
     return 1 if errors else 0

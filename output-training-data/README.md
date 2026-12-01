@@ -1,26 +1,35 @@
 # output-training-data
 
 `RunGenerator.py` writes its output here, one folder per experiment. The folder is named after `--experiment`, or
-`<platform>_<dataset>` by default (e.g. `SQL_JOB/`). Everything in this folder except this file is ignored by git.
+`<platform>_<dataset>` by default (e.g. `sql_job/`). Everything in this folder except this file is ignored by git.
 
 ```
 <experiment>/
   generated_abstract_exec_plans/       abstract plans learned from the input workload (plan_N.json)
-  generated_jobs/                      the generated jobs, JobNvM for abstract plan N, version M
+  generated_jobs/                      the generated jobs: JobXvY is job Y of abstract plan X
     generated_jobs_info.json           every operator of every job: tables, filters and their selectivities,
                                        joins, group-by fields
-  generated_jobs_exec_plans/           labeling only: execution plans of the jobs that were run
-  generated_jobs_task_manager_details/ labeling only: Flink task-manager details of those runs
-  label_forecaster_<timestamp>/        labeling only: final_dataset.csv with measured or predicted run times
+  input_workload_plans/                only if the input workload is SQL queries: the queries translated into
+                                       the plans the abstract plans are learned from
+  runs/<system>/                       written by the runners of datafarm/execution/, one folder per system
+                                       (duckdb, postgres, flink, spark, wayang):
+    results.csv                        status, number of result rows and run time of every job
+    plans/                             the jobs' plans, where the runner saves them
+
+  created by the label forecaster (RunLabelForecaster.py, Flink on TPC-H) only:
+  generated_jobs_exec_plans/<data>/    execution plans and run times of the jobs it ran
+  generated_jobs_task_manager_details/<data>/
+                                       Flink task-manager details of those runs
+  label_forecaster_<timestamp>/        final_dataset.csv with measured or predicted run times
 ```
 
 What `generated_jobs/` contains depends on the platform:
 
 | Platform | Jobs |
 |---|---|
-| `Flink` | one sbt project per job (`JobNvM/`) |
-| `Wayang` | `JobNvM.scala`, plus `build.sbt` to build them all with `sbt compile` |
-| `Spark` | `JobNvM.scala`, plus `build.sbt` to build them all with `sbt package` |
-| `SQL` | `JobNvM.sql` (one query), plus `schema.sql` with the tables |
+| `flink` | one sbt project per job (`JobXvY/`) |
+| `wayang` | `JobXvY.scala`, plus `build.sbt` to build them all with `sbt compile` |
+| `spark` | `JobXvY.scala`, plus `build.sbt` to build them all with `sbt package` |
+| `sql` | `JobXvY.sql` (one query), plus `schema.sql` with the tables |
 
 See the main [README](../README.md) for the options and for how to run the jobs of each platform.

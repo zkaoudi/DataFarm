@@ -24,7 +24,7 @@ Then derive the dataset's catalog from the schema and the data:
 
 ```bash
 python -m datafarm.dataset_setup.add_dataset datasets/<name> --data /path/to/data
-python RunGenerator.py --dataset <name> --platform Spark --plans 10 --jobs-per-plan 2
+python RunGenerator.py --dataset <name> --platform spark --plans 10 --jobs-per-plan 2
 ```
 
 `add_dataset` writes `catalog.json` next to your files. It is what the job generator reads: the tables and
@@ -169,7 +169,7 @@ An input workload is what DataFarm learns the shape of the jobs from: which oper
 how deep. It is kept apart from the dataset, so any workload can be combined with any dataset:
 
 ```bash
-python RunGenerator.py --dataset example --workload job --platform SQL
+python RunGenerator.py --dataset example --workload job --platform sql
 ```
 
 A workload is a folder of one of two kinds:

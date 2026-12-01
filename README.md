@@ -85,18 +85,19 @@ cd DataFarm
 pip install -r requirements.txt duckdb
 
 # 1. generate 10 abstract plans x 5 jobs = 50 SQL queries
-python RunGenerator.py --dataset example --platform SQL --plans 10 --jobs-per-plan 5
+python RunGenerator.py --dataset example --platform sql --plans 10 --jobs-per-plan 5
 
 # 2. load the example data into a DuckDB database file
 python datafarm/execution/sql/load_sql_data.py --engine duckdb --dataset example --data datasets/example/data \
-    --schema output-training-data/SQL_example/generated_jobs/schema.sql --connection example.duckdb
+    --schema output-training-data/sql_example/generated_jobs/schema.sql --connection example.duckdb
 
 # 3. run every query and record its run time
-python datafarm/execution/sql/run_sql_jobs.py output-training-data/SQL_example/generated_jobs \
-    --engine duckdb --connection example.duckdb --output runtimes.csv
+python datafarm/execution/sql/run_sql_jobs.py output-training-data/sql_example/generated_jobs \
+    --engine duckdb --connection example.duckdb
 ```
 
-`runtimes.csv` now has one row per query: its status, number of result rows and run time in milliseconds. Together
+`output-training-data/sql_example/runs/duckdb/results.csv` now has one row per query: its status, number of result
+rows and run time in milliseconds. Together
 with the queries and their description (see [What you get](#what-you-get)), that is a small training set. From
 here:
 
@@ -105,12 +106,12 @@ here:
   [your own](#your-own-dataset). Generating jobs needs no data, since each dataset's catalog ships with the
   repository; running them does.
 - **Another system:** PostgreSQL (`--engine postgres`), or Flink, Spark or Wayang jobs (see [Platforms](#platforms)).
-- **Query plans for your model:** `run_sql_jobs.py ... --plans plans/` saves each query's estimated plan
-  (`EXPLAIN (FORMAT JSON)`) instead of running it, for SQL.
+- **Query plans for your model:** the same command with `--plans` saves each query's estimated plan
+  (`EXPLAIN (FORMAT JSON)`) instead of running it, for SQL, in `runs/duckdb/plans/`.
 
 ## What you get
 
-Each run of `RunGenerator.py` writes an experiment folder, `output-training-data/<platform>_<dataset>/` by default
+Each run of `RunGenerator.py` writes an experiment folder, `output-training-data/<platform>_<dataset>/` by default, e.g. `sql_tpch/`
 (see its [README](output-training-data/README.md)). Its `generated_jobs/` folder holds:
 
 - **The jobs:** `JobXvY` is job Y of abstract plan X, so jobs with the same X share their shape. Their form depends
@@ -134,6 +135,12 @@ Each run of `RunGenerator.py` writes an experiment folder, `output-training-data
   the features DataFarm's label forecaster uses.
 - **`schema.sql`** (SQL only): the tables the queries run on.
 
+When you run the jobs (see [Labeling jobs with run times](#labeling-jobs-with-run-times)), the runners write their
+results next to them, in `runs/<system>/` of the same experiment folder: `results.csv` with the status, number of
+result rows and run time of every job, and `plans/` with the jobs' plans where the runner saves them. Each system has
+its own folder (`duckdb`, `postgres`, `flink`, `spark`, `wayang`), so the run times of the same jobs on several
+systems sit side by side. `--output` writes the CSV elsewhere.
+
 The run times come from running the jobs (see [Labeling jobs with run times](#labeling-jobs-with-run-times)).
 
 For a given seed, every platform gets the same jobs, with the same tables, joins, filters and group-by fields, and
@@ -142,8 +149,8 @@ say, Spark programs instead of SQL queries.
 
 ## Choosing what to generate
 
-- **The platform** (`--platform`) is the system you want training data for: `SQL` for a database (PostgreSQL,
-  DuckDB), or `Spark`, `Flink` or `Wayang`. A database optimizes each query itself; the dataflow platforms run the
+- **The platform** (`--platform`) is the system you want training data for: `sql` for a database (PostgreSQL,
+  DuckDB), or `spark`, `flink` or `wayang`. A database optimizes each query itself; the dataflow platforms run the
   generated plan as written.
 - **The dataset** (`--dataset`) is what the jobs read: one of the [datasets](#datasets) in this repository, or your
   own.
@@ -155,13 +162,13 @@ say, Spark programs instead of SQL queries.
 
 | Option | Meaning | Default |
 |---|---|---|
-| `--platform` | `Flink`, `Wayang`, `Spark` or `SQL` | `SQL` |
-| `--dataset` | a dataset folder in [`datasets/`](datasets/) (`TPCH`, `JOB`, `imdb-kaggle`, `example`; case-insensitive) or the path of one | `TPCH` |
+| `--platform` | `flink`, `wayang`, `spark` or `sql` | `sql` |
+| `--dataset` | a dataset folder in [`datasets/`](datasets/) (`tpch`, `job`, `imdb-kaggle`, `example`) or the path of one | `tpch` |
 | `--workload` | the [input workload](#input-workloads): a folder in [`input-workloads/`](input-workloads/) (`tpch`, `job`), or a folder of Flink plans (`*.json`) or SQL queries (`*.sql`) | the dataset's default |
 | `--plans` | number of abstract plans learned from the input workload | 10 |
 | `--jobs-per-plan` | jobs generated from each abstract plan, each with different tables, filters and group-by fields | 2 |
 | `--seed` | the same seed and options give the same jobs | 42 |
-| `--experiment` | name of the output folder | `<platform>_<dataset>` |
+| `--experiment` | name of the output folder | `<platform>_<dataset>`, e.g. `sql_tpch` |
 | `--output` | folder in which the experiment folder is created | `output-training-data/` |
 
 The defaults, and the settings of the label forecaster, are in `CONFIG.py`.
@@ -176,8 +183,8 @@ statistics. All datasets work on all platforms.
 
 | `--dataset` | Dataset | Data included | Default input workload |
 |---|---|---|---|
-| `TPCH` | TPC-H | no (generate it with dbgen) | `input-workloads/tpch` |
-| `JOB` | IMDb database of the Join Order Benchmark | no | `input-workloads/job` |
+| `tpch` | TPC-H | no (generate it with dbgen) | `input-workloads/tpch` |
+| `job` | IMDb database of the Join Order Benchmark | no | `input-workloads/job` |
 | `imdb-kaggle` | IMDb (Kaggle) of the original DataFarm paper | no | `input-workloads/tpch`, as in the paper |
 | `example` | a small synthetic web shop | yes | its seed queries |
 
@@ -227,7 +234,7 @@ optional. No code is needed:
 
 ```bash
 python -m datafarm.dataset_setup.add_dataset datasets/<name> --data /path/to/data
-python RunGenerator.py --dataset <name> --platform Wayang
+python RunGenerator.py --dataset <name> --platform wayang
 ```
 
 `add_dataset` writes the dataset's `catalog.json`:
@@ -274,10 +281,10 @@ paper's.
 
 | `--platform` | Output in `generated_jobs/` |
 |---|---|
-| `Flink` | an sbt project per job (Flink DataSet API) |
-| `Wayang` | `JobXvY.scala` (Wayang Scala API) and a `build.sbt` |
-| `Spark` | `JobXvY.scala` (RDD API) and a `build.sbt` |
-| `SQL` | `JobXvY.sql` (one flat standard-SQL query) and `schema.sql` |
+| `flink` | an sbt project per job (Flink DataSet API) |
+| `wayang` | `JobXvY.scala` (Wayang Scala API) and a `build.sbt` |
+| `spark` | `JobXvY.scala` (RDD API) and a `build.sbt` |
+| `sql` | `JobXvY.sql` (one flat standard-SQL query) and `schema.sql` |
 
 The same plan gives the same result on every platform:
 
@@ -305,7 +312,7 @@ sbt-assembly, `src/main/scala/JobXvY.scala`) using the Flink DataSet API.
 
   ```bash
   python datafarm/execution/flink/run_flink_jobs.py output-training-data/<experiment>/generated_jobs \
-    --data /path/to/data/ --output results.csv [--parallelism 2] [--timeout 600]
+    --data /path/to/data/ [--parallelism 2] [--timeout 600]
   ```
 
 - **Running one job:**
@@ -332,7 +339,7 @@ plan and returns its final `DataQuanta` without executing it; `main` runs it.
 
   ```bash
   python datafarm/execution/wayang/run_wayang_jobs.py output-training-data/<experiment>/generated_jobs \
-    --data /path/to/data/ --output results.csv [--platforms java|spark|java,spark] [--timeout 600]
+    --data /path/to/data/ [--platforms java|spark|java,spark] [--timeout 600]
   ```
 
   It needs Java 17 or later and sbt. `--platforms` lists the platforms Wayang may choose from (default `java`);
@@ -362,7 +369,7 @@ filters or join order.
 
   ```bash
   python datafarm/execution/spark/run_spark_jobs.py output-training-data/<experiment>/generated_jobs \
-    --data /path/to/data/ --output results.csv [--master local[*]] [--plans plansDir] [--timeout 600]
+    --data /path/to/data/ [--master local[*]] [--plans] [--timeout 600]
   ```
 
   It uses `$SPARK_HOME/bin/spark-submit`, or `spark-submit` from the `PATH`; `pip install pyspark==3.5.3` provides
@@ -382,7 +389,7 @@ filters or join order.
 
 ### SQL
 
-With `--platform SQL`, each job is one standard-SQL query in `JobXvY.sql`, tested with PostgreSQL 16 and DuckDB. The
+With `--platform sql`, each job is one standard-SQL query in `JobXvY.sql`, tested with PostgreSQL 16 and DuckDB. The
 queries are flat, in the form of the TPC-H and JOB queries:
 
 ```
@@ -442,11 +449,11 @@ The connection can also be set in the environment variable `DATAFARM_DUCKDB` or 
 
 ```bash
 # create the tables of schema.sql and load the data
-python datafarm/execution/sql/load_sql_data.py --engine postgres --dataset TPCH --data /path/to/tpch \
+python datafarm/execution/sql/load_sql_data.py --engine postgres --dataset tpch --data /path/to/tpch \
     --schema output-training-data/<experiment>/generated_jobs/schema.sql --connection "host=… dbname=… user=…"
 # run all jobs of a folder
 python datafarm/execution/sql/run_sql_jobs.py output-training-data/<experiment>/generated_jobs --engine postgres \
-    --connection "…" --output results.csv [--timeout 600] [--plans plansDir]
+    --connection "…" [--timeout 600] [--plans]
 ```
 
 - **Loading:** `--dataset` is a dataset folder (e.g. `tpch`, `job`). The loader parses the files as the generated
@@ -456,8 +463,9 @@ python datafarm/execution/sql/run_sql_jobs.py output-training-data/<experiment>/
   and `--tables` loads only some tables.
 - **Running:** the runner writes a CSV with, per job, the status (`ok`, `error` or `timeout`), the number of rows of
   the result, the run time (executing the query and fetching its result), and the error. `--jobs` runs only some
-  jobs. With `--plans DIR`, it saves each job's estimated plan (`EXPLAIN (FORMAT JSON)`) as `JobXvY.json` instead of
-  running it.
+  jobs. With `--plans`, it saves each job's estimated plan (`EXPLAIN (FORMAT JSON)`) as `JobXvY.json` in
+  `runs/<duckdb|postgres>/plans/` instead of running it, with the CSV in `plans.csv`; `--plans DIR` saves them
+  elsewhere.
 
 ---
 
@@ -480,11 +488,11 @@ Flink 1.10 cluster:
 
 ```bash
 pip install -r requirements-labeling.txt   # Python 3.6-3.8: the labeling code needs scikit-learn 0.22
-python RunGenerator.py --platform Flink --dataset TPCH
+python RunGenerator.py --platform flink --dataset tpch
 python RunLabelForecaster.py               # --experiment <name> if you generated with --experiment
 ```
 
-The results go to `output-training-data/Flink_TPCH/label_forecaster_<timestamp>/`. Settings in `CONFIG.py`:
+The results go to `output-training-data/flink_tpch/label_forecaster_<timestamp>/`. Settings in `CONFIG.py`:
 
 - `FLINK_HOME`: the Flink installation (the folder containing `bin/flink`).
 - `GENERATED_JOB_INPUT_DATA_PATH`: the folder with the TPC-H `.tbl` files the jobs read.

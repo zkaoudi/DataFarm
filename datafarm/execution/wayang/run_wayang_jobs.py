@@ -9,7 +9,7 @@ Wayang plan, without JVM start-up), the wall-clock time of the whole JVM, and th
 
 Usage:
     python datafarm/execution/wayang/run_wayang_jobs.py output-training-data/<EXPERIMENT_ID>/generated_jobs \\
-        --data /path/to/data/ --output results.csv [--platforms java|spark|java,spark]
+        --data /path/to/data/ [--platforms java|spark|java,spark]
 
 Needs Java 17 or later (Apache Wayang 1.1) and sbt. --platforms lists the platforms Wayang may choose
 from; with several, Wayang's optimizer picks one per operator.
@@ -24,6 +24,19 @@ import time
 
 PACKAGE = "datafarm.generated.wayang"
 FIELDS = ["job", "platforms", "status", "rows", "ms", "wall_ms", "error"]
+
+
+def run_path(jobs_folder, system, name):
+    """`<experiment>/runs/<system>/<name>`, next to the generated_jobs folder `jobs_folder`."""
+    experiment = os.path.dirname(os.path.abspath(jobs_folder.rstrip("/\\")))
+    return os.path.join(experiment, "runs", system, name)
+
+
+def write_results(path, results):
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    with open(path, "w", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=FIELDS)
+        w.writeheader(); w.writerows(results)
 CLASSPATH_FILE = os.path.join("target", "datafarm-classpath.txt")
 
 # JVM flags Spark (and so Wayang's Spark platform) needs on Java 17, as in Wayang's integration tests
@@ -123,7 +136,7 @@ def main(argv=None):
     ap.add_argument("--data", required=True, help="folder (or URL) with the input files, e.g. the TPC-H .tbl files")
     ap.add_argument("--platforms", default="java",
                     help="platforms Wayang may use: java, spark or java,spark (default: %(default)s)")
-    ap.add_argument("--output", default="wayang_job_results.csv", help="results CSV (default: %(default)s)")
+    ap.add_argument("--output", help="results CSV (default: <experiment>/runs/wayang/results.csv)")
     ap.add_argument("--jobs", nargs="+", metavar="JobXvY", help="run only these jobs")
     ap.add_argument("--no-build", action="store_true",
                     help="use the classpath saved by the last build instead of compiling")
@@ -148,12 +161,11 @@ def main(argv=None):
     if not names:
         raise SystemExit(f"No JobXvY.scala files in {args.folder}")
 
+    args.output = args.output or run_path(args.folder, "wayang", "results.csv")
     classpath = saved_classpath(args.folder) if args.no_build else build(args.folder, args.sbt)
     data = args.data if ":/" in args.data else os.path.abspath(args.data)
     results = run(classpath, names, data, platforms, args.java, args.jvm_option, args.timeout or None)
-    with open(args.output, "w", newline="") as fh:
-        w = csv.DictWriter(fh, fieldnames=FIELDS)
-        w.writeheader(); w.writerows(results)
+    write_results(args.output, results)
     errors = sum(r["status"] != "ok" for r in results)
     print(f"{len(results)} jobs, {errors} failed -> {args.output}")
     return 1 if errors else 0

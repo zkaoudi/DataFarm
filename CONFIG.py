@@ -16,7 +16,7 @@ class CONFIG:
     # FLINK HOME
     FLINK_HOME = "/opt/flink"  # <path_to_flink> (the folder that contains bin/flink)
 
-    # EXPERIMENT ID: name of the output folder output-training-data/<EXPERIMENT_ID>/ ("" = <TARGET_PLATFORM>_<DATA_MANAGER>)
+    # EXPERIMENT ID: name of the output folder output-training-data/<EXPERIMENT_ID>/ ("" = <platform>_<dataset>, e.g. sql_tpch)
     EXPERIMENT_ID = ""
     # DATA ID
     DATA_ID = "1GB"
@@ -25,8 +25,8 @@ class CONFIG:
     N_PLANS = 10  # number of abstract plans learned from the input workload
     JOBS_PER_PLAN = 2  # jobs generated from each abstract plan (different tables, filters, group-by fields): N_PLANS * JOBS_PER_PLAN jobs
     JOB_SEED = 42  # fixed seed = reproducible jobs; -1 = seed from the plan index only
-    DATA_MANAGER = "TPCH"  # a dataset folder in datasets/: "TPCH", "JOB", "example", "imdb-kaggle", ... (see datasets/README.md)
-    TARGET_PLATFORM = "SQL"  # "Flink" | "Wayang" | "Spark" | "SQL"
+    DATA_MANAGER = "tpch"  # a dataset folder in datasets/: "tpch", "job", "example", "imdb-kaggle", ... (see datasets/README.md)
+    TARGET_PLATFORM = "sql"  # "flink" | "wayang" | "spark" | "sql" (any case)
     # where the generated output goes ("" = <PROJECT_PATH>/output-training-data/)
     OUTPUT_PATH = ""
     #################################################################
@@ -130,6 +130,12 @@ class CONFIG:
         cls.ABSTRACT_PLAN_GENERATOR = join(cls.PROJECT_PATH, "datafarm", "abstract_generation")
         cls.JOB_GENERATOR = join(cls.PROJECT_PATH, "datafarm", "instantiation")
 
+        # The target platform, by its name in the job generator (any case is accepted)
+        names = {p.lower(): p for p in cls.DATASET_PLATFORMS}
+        if cls.TARGET_PLATFORM.lower() not in names:
+            raise ValueError(f"Unknown platform '{cls.TARGET_PLATFORM}': not one of {', '.join(names)}")
+        cls.TARGET_PLATFORM = names[cls.TARGET_PLATFORM.lower()]
+
         # A dataset defined by a folder: the job generator reads its catalog.json
         cls.DATASET_FOLDER = cls.dataset_folder(cls.DATA_MANAGER)
         if cls.DATASET_FOLDER is None:
@@ -165,7 +171,9 @@ class CONFIG:
         # Generated output: abstract plans, jobs, execution plans and labels of each experiment
         cls.BASE_PATH = cls.OUTPUT_PATH or join(cls.PROJECT_PATH, "output-training-data/")
 
-        cls.EXPERIMENT_PATH = join(cls.BASE_PATH, (cls.EXPERIMENT_ID or f"{cls.TARGET_PLATFORM}_{os.path.basename(cls.DATA_MANAGER.rstrip('/'))}") + "/")
+        # <platform>_<dataset> in lowercase, e.g. sql_tpch, named after the dataset's folder
+        default_experiment = f"{cls.TARGET_PLATFORM}_{os.path.basename(cls.DATASET_FOLDER.rstrip('/'))}".lower()
+        cls.EXPERIMENT_PATH = join(cls.BASE_PATH, (cls.EXPERIMENT_ID or default_experiment) + "/")
 
         # <absolute_path_to_input_workload>: the plans abstract plans are learned from
         cls.ORIG_EXEC_PLAN_FOLDER = join(cls.EXPERIMENT_PATH, "input_workload_plans") if cls.WORKLOAD_IS_SQL \

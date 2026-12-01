@@ -6,7 +6,7 @@ The IMDB database of the Join Order Benchmark:
 > PVLDB 9(3), 2015.
 
 ```bash
-python RunGenerator.py --dataset job --platform SQL --plans 10 --jobs-per-plan 2
+python RunGenerator.py --dataset job --platform sql --plans 10 --jobs-per-plan 2
 ```
 
 This folder holds the schema (`schema.sql`), the settings (`dataset.json`), and the `catalog.json` that `add_dataset`

@@ -1,9 +1,9 @@
 """
 Generate jobs: learn abstract plans from an input workload, then instantiate them for a platform and dataset.
 
-    python RunGenerator.py --platform SQL --dataset JOB --plans 50 --jobs-per-plan 4 [--workload job]
+    python RunGenerator.py --platform sql --dataset job --plans 50 --jobs-per-plan 4 [--workload job]
 
-writes 50 x 4 jobs to output-training-data/SQL_JOB/generated_jobs/. The dataset (what the jobs read) and the input
+writes 50 x 4 jobs to output-training-data/sql_job/generated_jobs/. The dataset (what the jobs read) and the input
 workload (what the jobs look like) are chosen separately; any workload can be combined with any dataset. Options left out take their value from CONFIG.py.
 Needs Python with requirements.txt and sbt (the job generator is a Scala project).
 """
@@ -62,12 +62,10 @@ def generate_jobs():
 
 
 def create_project_folders():
+    # the folders labeling writes to are created by the label forecaster (datafarm/execution/flink/BuildAndSubmit.py)
     project_folders = [
         CONFIG.GENERATED_ABSTRACT_EXECUTION_PLAN_FOLDER,
         CONFIG.GENERATED_JOB_FOLDER,
-        CONFIG.GENERATED_JOB_EXEC_PLAN_FOLDER,
-        os.path.join(CONFIG.GENERATED_JOB_EXEC_PLAN_FOLDER, CONFIG.DATA_ID),
-        os.path.join(CONFIG.GENERATED_JOB_TASK_MANAGER_DETAILS, CONFIG.DATA_ID),
     ]
 
     for pj_f in project_folders:
@@ -80,10 +78,10 @@ def create_project_folders():
 
 
 def parse_args(argv=None):
-    platforms = CONFIG.DATASET_PLATFORMS
+    platforms = [p.lower() for p in CONFIG.DATASET_PLATFORMS]
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--platform", choices=platforms, default=CONFIG.TARGET_PLATFORM,
-                    help=f"target platform of the jobs (default: {CONFIG.TARGET_PLATFORM})")
+    ap.add_argument("--platform", type=str.lower, choices=platforms, default=CONFIG.TARGET_PLATFORM.lower(),
+                    help=f"target platform of the jobs (default: {CONFIG.TARGET_PLATFORM.lower()})")
     datasets = CONFIG.datasets()
     ap.add_argument("--dataset", default=CONFIG.DATA_MANAGER,
                     help=f"dataset the jobs run on: {', '.join(datasets)}, or the path of a dataset folder with a "
@@ -100,7 +98,7 @@ def parse_args(argv=None):
     ap.add_argument("--seed", type=int, default=CONFIG.JOB_SEED,
                     help=f"job seed, the same seed gives the same jobs; -1 = from the plan index (default: {CONFIG.JOB_SEED})")
     ap.add_argument("--experiment", default=CONFIG.EXPERIMENT_ID,
-                    help="name of the output folder (default: <platform>_<dataset>)")
+                    help="name of the output folder (default: <platform>_<dataset>, e.g. sql_tpch)")
     ap.add_argument("--output", default=CONFIG.OUTPUT_PATH,
                     help="folder the experiment folder is created in (default: output-training-data/ in the repository)")
     args = ap.parse_args(argv)
@@ -110,7 +108,7 @@ def parse_args(argv=None):
                  "(create one with: python -m datafarm.dataset_setup.add_dataset datasets/<name>)")
     if args.workload and CONFIG.workload_folder(args.workload) is None:
         ap.error(f"unknown workload {args.workload}: not one of {', '.join(CONFIG.workloads())} and no such folder")
-    if args.platform not in supported:
+    if args.platform not in [p.lower() for p in supported]:
         ap.error(f"dataset {args.dataset} supports the platforms {', '.join(supported)}, not {args.platform}")
     if args.plans < 1 or args.jobs_per_plan < 1:
         ap.error("--plans and --jobs-per-plan must be at least 1")
