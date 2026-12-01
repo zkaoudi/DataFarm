@@ -54,6 +54,7 @@ This is an extended version of DataFarm. If you use it in your research, please 
 - [Platforms](#platforms): [Flink](#flink) · [Wayang](#wayang) · [Spark](#spark) · [SQL](#sql)
 - [Labeling jobs with run times](#labeling-jobs-with-run-times)
 - [Repository layout](#repository-layout)
+- [License](#license)
 
 ## How it works
 
@@ -528,3 +529,22 @@ can change independently.
 
 To use the Python code from other projects (e.g. the abstract plan generator), install it from a clone with
 `pip install -e .` and import it as `datafarm.abstract_generation`, `datafarm.dataset_setup`, etc.
+
+## License
+
+DataFarm is licensed under the [Apache License 2.0](LICENSE).
+
+It includes code from other projects and content derived from benchmarks:
+
+- **scikit-garden:** the quantile regression forests of the label forecaster
+  (`datafarm/labeling/ActiveModel/forest.py` and `quantile/`) are adapted from
+  [scikit-garden](https://github.com/scikit-garden/scikit-garden), under the BSD 3-Clause License
+  ([`licenses/scikit-garden.txt`](licenses/scikit-garden.txt)). See [`NOTICE`](NOTICE).
+- **Join Order Benchmark:** the plans in `input-workloads/job/` are translated from the JOB queries of
+  [gregrahn/join-order-benchmark](https://github.com/gregrahn/join-order-benchmark) (Leis et al., PVLDB 2015), and
+  `datasets/job/` follows its schema.
+- **TPC-H:** the queries in `input-workloads/tpch/source/` and the schema in `datasets/tpch/` follow the
+  [TPC-H specification](https://www.tpc.org/tpch/) of the Transaction Processing Performance Council. Results
+  obtained with them are not TPC-H benchmark results.
+- **Data:** no third-party data is included. TPC-H, JOB and IMDb data must be obtained from their sources, under
+  their own terms.

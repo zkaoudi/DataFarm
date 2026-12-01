@@ -3,7 +3,7 @@ message: "If you use DataFarm in your research, please cite the DataFarm paper b
 title: "DataFarm"
 type: software
 repository-code: "https://github.com/zkaoudi/DataFarm"
-license: GPL-3.0
+license: Apache-2.0
 authors:
   - family-names: Kaoudi
     given-names: Zoi

@@ -1,0 +1,8 @@
+DataFarm
+Copyright 2020-2026 The DataFarm authors
+
+This product includes software developed by the scikit-garden developers
+(https://github.com/scikit-garden/scikit-garden): the quantile regression
+forests in datafarm/labeling/ActiveModel/forest.py and
+datafarm/labeling/ActiveModel/quantile/, licensed under the BSD 3-Clause
+License (see licenses/scikit-garden.txt).

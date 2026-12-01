@@ -1,3 +1,7 @@
+# Adapted from scikit-garden (https://github.com/scikit-garden/scikit-garden),
+# Copyright (c) 2016 - scikit-garden developers, licensed under the BSD 3-Clause License;
+# see licenses/scikit-garden.txt.
+
 import numpy as np
 
 def weighted_percentile(a, q, weights=None, sorter=None):
