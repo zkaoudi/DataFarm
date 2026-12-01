@@ -2,17 +2,13 @@
 
 [![CI](https://github.com/zkaoudi/DataFarm/actions/workflows/ci.yml/badge.svg)](https://github.com/zkaoudi/DataFarm/actions/workflows/ci.yml)
 
-DataFarm generates large workloads of realistic jobs, and labels them with run times, as training data for
-ML-based data management: learned cost models, learned query optimizers and the like. This version extends the
+DataFarm is a training data generator for ML-based data management (learned cost models, learned query optimizers and the like). Given an input query workload, it generates large workloads of realistic jobs/queries, and optionally labels them with run times. This version extends the
 original [DataFarm](#citation), which generated Flink jobs, to several platforms and to any dataset:
 
-- **Platforms:** Flink, Apache Wayang, Spark and SQL (PostgreSQL, DuckDB).
+- **Platforms:** Apache Flink, Apache Wayang, Apache Spark, and SQL (e.g., PostgreSQL, DuckDB).
 - **Datasets:** TPC-H, the Join Order Benchmark (JOB), the IMDb dataset of the original DataFarm paper, and any
   dataset you add from its schema and data.
 
-For a given seed, every platform gets the same jobs: the same tables, joins, filters and group-by fields, computing
-the same result. The same workload can therefore be generated as, for example, Wayang plans, Spark programs and SQL
-queries, and compared across platforms.
 
 ## Citation
 
@@ -62,15 +58,15 @@ DataFarm takes a data-driven, white-box approach in three steps:
 
 1. **Abstract plan generation.** It learns the patterns of a small *input workload* (which operators follow which,
    how many joins, how deep the plans are) and generates new *abstract plans* with the same patterns. An abstract
-   plan has operators but no tables, filters or keys.
+   plan has operators but no specific filter predicates or join keys.
 2. **Instantiation.** It turns each abstract plan into several concrete jobs for the target platform, choosing
    tables, joins, filter predicates and group-by fields from the dataset. Filter values and join keys are recovered
-   from the actual data (and from seed queries, if there are any), so filters select real rows and joins find
+   from the actual data, so filters select real rows and joins find
    matches.
 3. **Labeling.** The jobs are run to measure their run times, either all of them or, with the label forecaster, a
    few, whose run times a model then predicts for the others.
 
-The dataset and the input workload are chosen independently: any workload can shape the jobs over any dataset.
+The dataset and the input workload are chosen independently: you can combine a dataset with the input workload of another one.
 
 ## Quick start: your first training data
 
@@ -108,8 +104,8 @@ here:
   [your own](#your-own-dataset). Generating jobs needs no data, since each dataset's catalog ships with the
   repository; running them does.
 - **Another system:** PostgreSQL (`--engine postgres`), or Flink, Spark or Wayang jobs (see [Platforms](#platforms)).
-- **Query plans as features:** `run_sql_jobs.py ... --plans plans/` saves each query's estimated plan
-  (`EXPLAIN (FORMAT JSON)`) instead of running it.
+- **Query plans for your model:** `run_sql_jobs.py ... --plans plans/` saves each query's estimated plan
+  (`EXPLAIN (FORMAT JSON)`) instead of running it, for SQL.
 
 ## What you get
 
@@ -150,8 +146,7 @@ say, Spark programs instead of SQL queries.
   generated plan as written.
 - **The dataset** (`--dataset`) is what the jobs read: one of the [datasets](#datasets) in this repository, or your
   own.
-- **The input workload** (`--workload`) decides the shape of the jobs: their operators, number of joins and depth.
-  Each dataset has a default, so you rarely need to set it (see [Input workloads](#input-workloads)).
+- **The input workload** (`--workload`) is the seed for the generation and determines the shape of the jobs: their operators, number of joins and depth.
 - **The size** is `--plans` × `--jobs-per-plan` jobs. More plans give more varied shapes; more jobs per plan give
   more variations of each shape (other tables, filters and group-by fields).
 
