@@ -76,8 +76,7 @@ records their run times. It takes a few minutes and needs no database server or 
 
 **Before you start**, install Python ≥ 3.8, a JDK (8 or later) and [sbt](https://www.scala-sbt.org/download) ≥ 1.3.
 The job generator is a Scala project, but Scala needs no separate install: sbt downloads it on the first run, which
-takes a few minutes. (`docker-compose.yml` sets up a container with all of this, with the repository mounted at
-`/usr/src/app`.)
+takes a few minutes.
 
 ```bash
 git clone https://github.com/zkaoudi/DataFarm.git

@@ -22,6 +22,15 @@ def run(cmd, cwd, env=None, what=""):
         sys.exit(f"Error: {what} failed (exit code {result.returncode}); see the output above.")
 
 
+def json_file_complete(path):
+    """Whether `path` exists and ends with the `]` that closes the generator's JSON list."""
+    if not os.path.isfile(path) or os.path.getsize(path) == 0:
+        return False
+    with open(path, "rb") as f:
+        f.seek(-1, os.SEEK_END)
+        return f.read(1) == b"]"
+
+
 def translate_sql_workload():
     """A workload of SQL queries: translate them into plans (with SQL's semantics) to learn the abstract plans from."""
     if not CONFIG.DATASET_FOLDER:
@@ -49,8 +58,6 @@ def generate_abstract_plans():
 def generate_jobs():
     print(f"|--> Generating '{CONFIG.N_PLANS}' x '{CONFIG.JOBS_PER_PLAN}' jobs in '{CONFIG.GENERATED_JOB_FOLDER}'")
     print()
-    if shutil.which("sbt") is None:
-        sys.exit("Error: sbt not found. The job generator is a Scala project and needs sbt (https://www.scala-sbt.org/).")
     # datasets defined by a folder are passed to the generator as the folder (its catalog.json)
     dataset = CONFIG.DATASET_FOLDER or CONFIG.DATA_MANAGER
     if " " in dataset:
@@ -59,6 +66,11 @@ def generate_jobs():
                      CONFIG.GENERATED_ABSTRACT_EXECUTION_PLAN_FOLDER, CONFIG.GENERATED_JOB_FOLDER, str(CONFIG.JOB_SEED),
                      CONFIG.TARGET_PLATFORM])
     run(["sbt", main], cwd=CONFIG.JOB_GENERATOR, what="Job generation")
+    # sbt can report success although the generator failed (e.g. ran out of memory), so check its last output
+    info = os.path.join(CONFIG.GENERATED_JOB_FOLDER, "generated_jobs_info.json")
+    if not json_file_complete(info):
+        sys.exit(f"Error: job generation failed, {info} is missing or incomplete; see the output above. If it ran out "
+                 f"of memory (OutOfMemoryError), give sbt more, e.g. export SBT_OPTS=-Xmx4g, and run again.")
 
 
 def create_project_folders():
@@ -70,11 +82,16 @@ def create_project_folders():
 
     for pj_f in project_folders:
         pj_f = os.path.abspath(pj_f)
-        if not os.path.exists(pj_f):
-            print(f"|--> Creating project folder: {pj_f}")
-            os.makedirs(pj_f)
-        else:
-            print(f"|--> Skip project folder: {pj_f}")
+        if os.path.isdir(pj_f) and os.listdir(pj_f):
+            # the output of an earlier run: remove it, so that no jobs of other options are left among the new ones
+            print(f"|--> Removing the output of an earlier run in: {pj_f}")
+            shutil.rmtree(pj_f)
+        print(f"|--> Creating project folder: {pj_f}")
+        os.makedirs(pj_f, exist_ok=True)
+
+    runs = os.path.join(CONFIG.EXPERIMENT_PATH, "runs")
+    if os.path.isdir(runs):
+        print(f"WARN - {runs} holds the results of running the jobs of an earlier run, not of the jobs generated now")
 
 
 def parse_args(argv=None):
@@ -123,6 +140,10 @@ if __name__ == "__main__":
         JOB_SEED=args.seed, EXPERIMENT_ID=args.experiment,
         OUTPUT_PATH=os.path.abspath(args.output) if args.output else "",
     )
+
+    # before anything is written or removed
+    if shutil.which("sbt") is None:
+        sys.exit("Error: sbt not found. The job generator is a Scala project and needs sbt (https://www.scala-sbt.org/).")
 
     print("|Init project")
     create_project_folders()

@@ -3,7 +3,6 @@ package instantiation
 import instantiation.dataset.AbstractTableOperatorManager
 import instantiation.dataset.JoinRelation
 
-import java.io.FileWriter
 import java.nio.file.Paths
 
 
@@ -86,12 +85,10 @@ object JobInfoRecorder {
     JsonUtil.toJson(this.jobsInfo)
   }
 
+  /** Writes the JSON straight to the file, without building it as one string first (it is large for many jobs). */
   def persist(path:String): Unit ={
     val file = Paths.get(path, "generated_jobs_info.json").toFile
-    val fw = new FileWriter(file)
-    fw.write(this.toJson)
-    fw.close()
-
+    JsonUtil.mapper.writeValue(file, this.jobsInfo)
   }
 
 }
