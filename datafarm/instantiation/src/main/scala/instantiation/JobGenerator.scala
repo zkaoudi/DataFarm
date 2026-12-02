@@ -41,11 +41,6 @@ case class JobGenerator(abstractPlan: AbstractExecutionPlan, datasetOperatorMana
     (tS, jS)
   }
 
-  if (JobInfoRecorder.currentJobInfo.isDefined) {
-    JobInfoRecorder.currentJobInfo.get.tableSequence = Some(tableSequence)
-    JobInfoRecorder.currentJobInfo.get.joinRelationsSequence = Some(joinSequence)
-  }
-
   private val tableQueue: mutable.Queue[AbstractTableOperatorManager] = mutable.Queue()
   tableSequence.foreach(v => tableQueue.enqueue(v))
 
@@ -287,15 +282,12 @@ object JobGenerator {
         val jobId = s"Job${i}v$j"
         JobInfoRecorder.openJobRecorder(jobId)
 
-        // A fixed jobSeed makes the generation reproducible; it is combined with the plan index so that
-        // different plans still get different seeds (otherwise all versions j of all plans would be identical
-        // in table sequence, filters and group-by fields).
-        val jSeed = if (params("jobSeed").toInt > -1){
-          println(s"WARN - Setting job seed to ${params("jobSeed").toInt}")
-          1000 * params("jobSeed").toInt + i
-        } else i
+        // Every job gets its own seed, derived from jobSeed, the plan index and the version, so the generation
+        // is reproducible and no two jobs share a seed (sharing one gives them the same table sequence and the
+        // same choices). jobSeed -1 means no jobSeed: the seed comes from the plan index and version only.
+        val jSeed = scala.util.hashing.MurmurHash3.productHash((params("jobSeed").toInt, i, j)) & Int.MaxValue
 
-        val jGenerator = new JobGenerator(abstractPlan, datasetOperatorManager, seed = 10 * jSeed + j)
+        val jGenerator = new JobGenerator(abstractPlan, datasetOperatorManager, seed = jSeed)
         val generatedJob = jGenerator.generate(
           abstractPlan.getVertexFromId("Data Source_0").opId,
           jobId,

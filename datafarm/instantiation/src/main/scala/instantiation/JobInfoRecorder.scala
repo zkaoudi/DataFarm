@@ -1,8 +1,5 @@
 package instantiation
 
-import instantiation.dataset.AbstractTableOperatorManager
-import instantiation.dataset.JoinRelation
-
 import java.nio.file.Paths
 
 
@@ -34,17 +31,9 @@ object JobInfoRecorder {
 
   case class JobDataInfoRecorder(JobId: String) {
 
+    // Only the operators: the tables a job reads are in the operators' records, and repeating each table's
+    // metadata (every candidate filter of the dataset) in every job made the file grow by kilobytes per job.
     val operatorsInfo: mutable.Queue[DataInfoRecord] = mutable.Queue()
-    var tableSequence: Option[Seq[AbstractTableOperatorManager]] = None
-    var joinRelationsSequence: Option[Seq[JoinRelation]] = None
-
-    def recordTableSequence(tableSequence: Seq[AbstractTableOperatorManager]): Unit = {
-      this.tableSequence = Some(tableSequence)
-    }
-
-    def recordJoinRelationsSequence(joinRelationsSequence: Seq[JoinRelation]): Unit = {
-      this.joinRelationsSequence = Some(joinRelationsSequence)
-    }
 
     def record(id: Int, varName: String, pact: String, tables: Seq[String], selectivity: Option[Double] = None, outCardinality: Option[Int] = None, complexity: Option[Int] = None) {
       operatorsInfo.enqueue(DataInfoRecord(id, varName, pact, tables, selectivity, outCardinality, complexity))

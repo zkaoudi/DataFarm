@@ -24,7 +24,7 @@ class CONFIG:
     # Job generator conf
     N_PLANS = 10  # number of abstract plans learned from the input workload
     JOBS_PER_PLAN = 2  # jobs generated from each abstract plan (different tables, filters, group-by fields): N_PLANS * JOBS_PER_PLAN jobs
-    JOB_SEED = 42  # fixed seed = reproducible jobs; -1 = seed from the plan index only
+    JOB_SEED = 42  # the same seed and options give the same jobs
     DATA_MANAGER = "tpch"  # a dataset folder in datasets/: "tpch", "job", "example", "imdb-kaggle", ... (see datasets/README.md)
     TARGET_PLATFORM = "sql"  # "flink" | "wayang" | "spark" | "sql" (any case)
     # where the generated output goes ("" = <PROJECT_PATH>/output-training-data/)

@@ -113,7 +113,7 @@ def parse_args(argv=None):
                     help="jobs generated from each abstract plan, each with different tables, filters and group-by "
                          f"fields; total jobs = plans x jobs per plan (default: {CONFIG.JOBS_PER_PLAN})")
     ap.add_argument("--seed", type=int, default=CONFIG.JOB_SEED,
-                    help=f"job seed, the same seed gives the same jobs; -1 = from the plan index (default: {CONFIG.JOB_SEED})")
+                    help=f"job seed, the same seed and options give the same jobs (default: {CONFIG.JOB_SEED})")
     ap.add_argument("--experiment", default=CONFIG.EXPERIMENT_ID,
                     help="name of the output folder (default: <platform>_<dataset>, e.g. sql_tpch)")
     ap.add_argument("--output", default=CONFIG.OUTPUT_PATH,

@@ -7,8 +7,8 @@
 <experiment>/
   generated_abstract_exec_plans/       abstract plans learned from the input workload (plan_N.json)
   generated_jobs/                      the generated jobs: JobXvY is job Y of abstract plan X
-    generated_jobs_info.json           every operator of every job: tables, filters and their selectivities,
-                                       joins, group-by fields
+    generated_jobs_info.json           every operator of every job: its type, its tables, the selectivity of
+                                       its filter, the number of groups of its group-by
   input_workload_plans/                only if the input workload is SQL queries: the queries translated into
                                        the plans the abstract plans are learned from
   runs/<system>/                       written by the runners of datafarm/execution/, one folder per system
