@@ -336,7 +336,7 @@ sbt-assembly, `src/main/scala/JobXvY.scala`) using the Flink DataSet API.
 ### Wayang
 
 Each job is a standalone Scala object in package `datafarm.generated.wayang` that uses only the public
-[Apache Wayang](https://github.com/apache/incubator-wayang) Scala API. `buildPlan(planBuilder, datapath)` builds the
+[Apache Wayang](https://github.com/apache/wayang) Scala API. `buildPlan(planBuilder, datapath)` builds the
 plan and returns its final `DataQuanta` without executing it; `main` runs it.
 
 - **Versions:** the generated `build.sbt` uses Apache Wayang 1.1.1 (the latest release on Maven Central; Scala 2.12,
